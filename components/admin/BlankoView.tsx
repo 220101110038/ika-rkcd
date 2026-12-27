@@ -317,8 +317,7 @@ export default function BlankoView() {
                 </div>
                 <p className="-mt-3 text-[12.5px] leading-relaxed text-ink/55">
                   Blanko: rasio KTA 85,6 × 54 mm (landscape), disarankan 2022 × 1276 px; biarkan kolom isian kosong. TTD &amp;
-                  stempel sebaiknya PNG berlatar transparan agar menyatu dengan blanko. Tanggal terbit = tanggal anggota
-                  diverifikasi.
+                  stempel sebaiknya PNG berlatar transparan agar menyatu dengan blanko. Tanggal terbit = tanggal anggota diverifikasi.
                 </p>
 
                 {/* Editor tata letak */}

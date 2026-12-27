@@ -126,22 +126,27 @@ const el = (sisi: Sisi, x: number, y: number, w: number, h = 6.4, extra: Partial
 const persegi = (sisi: Sisi, x: number, y: number, mm: number, extra: Partial<ElemenKartu> = {}) =>
   el(sisi, x, y, mmKePersen(mm), mmKePersen(mm) * RASIO_KARTU, { rata: "center", ...extra });
 
-/** Tata letak awal (mengikuti desain KTA IKA-PMII); admin tinggal menggeser sesuai blankonya. */
+/**
+ * Tata letak awal, diukur dari blanko resmi KTA IKA-PMII Rayon "KAWAH" Chondrodimuko:
+ * - depan: isian sejajar setelah titik dua tiap label; pas foto di ruang kosong kiri.
+ * - belakang: TTD + nama di atas tulisan "Ketua" / "Sekretaris"; QR di dalam bingkai biru kanan bawah.
+ * Admin tinggal menggeser bila desain blankonya berbeda.
+ */
 export function defaultElemen(): Record<ElemenKey, ElemenKartu> {
   return {
-    foto: el("depan", 4.2, 38.3, 21.9, 46.4, { rata: "center" }),
-    nia: el("depan", 49.6, 47.6, 47, 6.4, { tebal: true }),
-    nama: el("depan", 49.6, 55.3, 47, 6.4, { tebal: true, kapital: true }),
-    ttl: el("depan", 49.6, 63, 47),
-    alamat: el("depan", 49.6, 70.6, 47, 7.6, { ukuran: 2 }),
-    angkatan: el("depan", 49.6, 78.9, 47),
-    tanggal: el("belakang", 8, 40.5, 40, 5.6, { ukuran: 1.9, rata: "center" }),
-    ttdKetua: el("belakang", 13, 46, 30, 13.5, { rata: "center" }),
-    namaKetua: el("belakang", 8, 60, 40, 6, { tebal: true, rata: "center", ukuran: 2.1 }),
-    ttdSekretaris: el("belakang", 57, 46, 30, 13.5, { rata: "center" }),
-    namaSekretaris: el("belakang", 52, 60, 40, 6, { tebal: true, rata: "center", ukuran: 2.1 }),
-    stempel: persegi("belakang", 4, 40, 16, { putar: -8, opasitas: 90 }),
-    qr: persegi("belakang", 81.8, 71, 12),
+    foto: el("depan", 5.5, 45, 20.5, 43, { rata: "center" }),
+    nia: el("depan", 49.3, 48.1, 47, 6.4, { tebal: true, ukuran: 2.4 }),
+    nama: el("depan", 49.3, 55.8, 47, 6.4, { tebal: true, kapital: true, ukuran: 2.4 }),
+    ttl: el("depan", 49.3, 63.5, 47, 6.4, { ukuran: 2.4 }),
+    alamat: el("depan", 49.3, 70.6, 47, 7.6, { ukuran: 2.1 }),
+    angkatan: el("depan", 49.3, 78.9, 47, 6.4, { ukuran: 2.4 }),
+    tanggal: el("depan", 49.3, 87.5, 47, 5.2, { ukuran: 1.8, rata: "right" }),
+    ttdKetua: el("belakang", 16.2, 47.5, 24, 12, { rata: "center" }),
+    namaKetua: el("belakang", 10.7, 59.3, 35, 5.2, { tebal: true, rata: "center", ukuran: 2.1 }),
+    ttdSekretaris: el("belakang", 59.7, 47.5, 24, 12, { rata: "center" }),
+    namaSekretaris: el("belakang", 54.2, 59.3, 35, 5.2, { tebal: true, rata: "center", ukuran: 2.1 }),
+    stempel: persegi("belakang", 12, 46.5, 14, { putar: -8, opasitas: 90 }),
+    qr: persegi("belakang", 82.3, 71.8, 11.1),
   };
 }
 

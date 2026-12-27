@@ -1,14 +1,18 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element -- blanko, pas foto, TTD & stempel dari Cloudinary (harus ikut diekspor ke PDF) */
+import { Arimo } from "next/font/google";
 import { useLayoutEffect, useRef, type CSSProperties } from "react";
 import { ELEMEN_INFO, ELEMEN_KEYS, type BlankoKartu, type ElemenKartu, type ElemenKey, type Sisi } from "@/lib/blanko";
 import { gambarUrl, pasFotoUrl } from "@/lib/cloudinary";
 import type { IsiKartu } from "@/lib/kta";
 import QrCode from "./QrCode";
 
+/** Arimo: cadangan Arial dengan ukuran huruf identik, untuk perangkat tanpa Arial (mis. Android). */
+const arimo = Arimo({ subsets: ["latin"], weight: ["400", "700"], display: "swap" });
+
 const FONT = {
-  sans: "var(--font-source), 'Source Sans 3', 'Segoe UI', Arial, sans-serif",
+  sans: `Arial, ${arimo.style.fontFamily}, Helvetica, sans-serif`,
   condensed: "var(--font-oswald), 'Oswald', 'Arial Narrow', sans-serif",
 } as const;
 
@@ -181,7 +185,7 @@ function TeksPas({ e, text }: { e: ElemenKartu; text: string }) {
         justifyContent: JUSTIFY[e.rata],
         color: e.warna,
         fontFamily: FONT[e.font],
-        fontWeight: e.tebal ? 700 : 500,
+        fontWeight: e.tebal ? 700 : 400,
         textTransform: e.kapital ? "uppercase" : undefined,
         textAlign: e.rata,
         lineHeight: 1.15,

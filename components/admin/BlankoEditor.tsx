@@ -247,10 +247,23 @@ export default function BlankoEditor({
             );
           })}
         </div>
-        <p className="mt-2 text-[12.5px] text-ink/50">
-          Seret kotak untuk memindahkan, tarik titik sudut untuk mengubah ukuran. Tombol panah menggeser halus (Shift +
-          panah lebih jauh).
-        </p>
+        <div className="mt-2 flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+          <p className="max-w-xl text-[12.5px] text-ink/50">
+            Seret kotak untuk memindahkan, tarik titik sudut untuk mengubah ukuran. Tombol panah menggeser halus (Shift +
+            panah lebih jauh).
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              if (!confirm("Kembalikan semua isian ke posisi awal (sesuai blanko resmi IKA-PMII)?")) return;
+              const d = defaultElemen();
+              ELEMEN_KEYS.forEach((k) => onElemen(k, d[k]));
+            }}
+            className="inline-flex shrink-0 items-center gap-1.5 text-[12.5px] font-medium text-ink/55 hover:text-ink"
+          >
+            <IconRefresh width={14} height={14} /> Atur ulang semua posisi
+          </button>
+        </div>
       </div>
 
       {/* Panel properti */}
@@ -352,7 +365,7 @@ export default function BlankoEditor({
                   <div className="grid grid-cols-2 gap-1">
                     {(
                       [
-                        ["sans", "Biasa"],
+                        ["sans", "Arial"],
                         ["condensed", "Ramping"],
                       ] as [FontTeks, string][]
                     ).map(([v, l]) => (
