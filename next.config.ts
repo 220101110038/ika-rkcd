@@ -1,12 +1,20 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   experimental: {
     agentFeedback: true,
   },
   cacheComponents: true,
   partialPrefetching: true,
+  async redirects() {
+    return [
+      // Tautan pendek pada QR code KTA
+      { source: "/k/:nia", destination: "/cek-data?nia=:nia", permanent: false },
+    ];
+  },
+  images: {
+    remotePatterns: [{ protocol: "https", hostname: "res.cloudinary.com" }],
+  },
   turbopack: {
     rules: {
       "*.css": {

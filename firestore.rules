@@ -1,0 +1,241 @@
+rules_version = '2';
+
+// Aturan keamanan Firestore — Database Anggota IKA-PMII Rayon "KAWAH" Chondrodimuko.
+// Salin ke Firebase Console → Firestore Database → Rules, lalu klik Publish.
+//
+// Alur pendaftaran publik (satu transaksi, 3 dokumen sekaligus):
+//   counters/{kunci}  n naik tepat 1, last = NIA baru
+//   publik/{NIA}      ringkasan untuk Cek Data (urut == counters.n)
+//   anggota/{id}      data lengkap (privat)
+// Ketiganya saling memeriksa sehingga pengunjung tidak bisa melompati / memalsukan nomor urut.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function formIsOpen() {
+      let site = /databases/$(database)/documents/config/site;
+      return !exists(site) || get(site).data.get('formOpen', true) == true;
+    }
+
+    function counterAfter(key) {
+      return getAfter(/databases/$(database)/documents/counters/$(key)).data;
+    }
+
+    function publikAfter(nia) {
+      return getAfter(/databases/$(database)/documents/publik/$(nia)).data;
+    }
+
+    // Daftar admin: dibuat manual lewat Firebase Console → admins/{UID}
+    match /admins/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow list, write: if false;
+    }
+
+    // Pengaturan situs, rumus NIA, susunan formulir, & statistik ringkas
+    match /config/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Penghitung nomor urut NIA
+    match /counters/{key} {
+      allow get: if true;
+      allow list, delete: if isAdmin();
+      allow create, update: if isAdmin() || (
+        formIsOpen()
+        && request.resource.data.keys().hasOnly(['n', 'last'])
+        && request.resource.data.n is int
+        && request.resource.data.n == (resource == null ? 1 : resource.data.n + 1)
+        && request.resource.data.last is string
+        && existsAfter(/databases/$(database)/documents/publik/$(request.resource.data.last))
+        && publikAfter(request.resource.data.last).kunciUrut == key
+        && publikAfter(request.resource.data.last).urut == request.resource.data.n
+      );
+    }
+
+    // Ringkasan data untuk Cek Data. Publik hanya boleh "get" per NIA (tidak bisa melihat daftar).
+    match /publik/{nia} {
+      allow get: if true;
+      allow list, update, delete: if isAdmin();
+      allow create: if isAdmin() || (
+        formIsOpen()
+        && nia.matches('^[A-Z0-9._-]{3,40}$')
+        && request.resource.data.keys().hasOnly(['nia', 'nama', 'status', 'data', 'ref', 'urut', 'kunciUrut', 'updatedAt'])
+        && request.resource.data.nia == nia
+        && request.resource.data.status == 'Menunggu Verifikasi'
+        && request.resource.data.nama is string
+        && request.resource.data.nama.size() > 1 && request.resource.data.nama.size() <= 120
+        && request.resource.data.data is map
+        && request.resource.data.data.size() <= 40
+        && request.resource.data.urut is int
+        && request.resource.data.kunciUrut is string
+        && request.resource.data.updatedAt == request.time
+        && counterAfter(request.resource.data.kunciUrut).n == request.resource.data.urut
+        && counterAfter(request.resource.data.kunciUrut).last == nia
+        && existsAfter(/databases/$(database)/documents/anggota/$(request.resource.data.ref))
+      );
+    }
+
+    // Data lengkap anggota (privat): publik hanya boleh MENAMBAH lewat alur pendaftaran.
+    match /anggota/{id} {
+      allow read, update, delete: if isAdmin();
+      allow create: if isAdmin() || (
+        formIsOpen()
+        && request.resource.data.keys().hasOnly(['nia', 'urut', 'kunciUrut', 'nama', 'data', 'status', 'createdAt', 'updatedAt'])
+        && request.resource.data.status == 'Menunggu Verifikasi'
+        && request.resource.data.nama is string
+        && request.resource.data.nama.size() > 1 && request.resource.data.nama.size() <= 120
+        && request.resource.data.data is map
+        && request.resource.data.data.size() <= 40
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && publikAfter(request.resource.data.nia).ref == id
+        && publikAfter(request.resource.data.nia).urut == request.resource.data.urut
+      );
+    }
+
+    /* ================================================================ BERITA ===
+     * Siapa pun boleh mengirim tulisan → status "Menunggu". Hanya admin (redaktur)
+     * yang dapat mengubah status, menyunting, atau menghapus. Publik hanya dapat
+     * membaca tulisan berstatus "Terbit". Kontak pengirim disimpan terpisah (privat).
+     */
+    function beritaIsOpen() {
+      let site = /databases/$(database)/documents/config/site;
+      return !exists(site) || get(site).data.get('beritaOpen', true) == true;
+    }
+
+    function str(v, min, max) {
+      return v is string && v.size() >= min && v.size() <= max;
+    }
+
+    function kirimanSah(d) {
+      return d.keys().hasOnly(['judul', 'kategori', 'ringkasan', 'konten', 'cover', 'coverCaption', 'dateline', 'penulis', 'tag', 'status', 'createdAt', 'updatedAt'])
+        && d.status == 'Menunggu'
+        && d.kategori in ['Berita', 'Kegiatan', 'Opini']
+        && str(d.judul, 10, 160)
+        && str(d.ringkasan, 0, 300)
+        && str(d.konten, 200, 60000)
+        && str(d.cover, 0, 400000)
+        && str(d.coverCaption, 0, 200)
+        && str(d.dateline, 0, 40)
+        && str(d.penulis, 2, 80)
+        && str(d.tag, 0, 200)
+        && d.createdAt == request.time
+        && d.updatedAt == request.time;
+    }
+
+    match /berita/{id} {
+      allow read: if isAdmin() || resource.data.status == 'Terbit';
+      allow update, delete: if isAdmin();
+      allow create: if isAdmin() || (
+        beritaIsOpen()
+        && id.matches('^[a-z0-9-]{3,120}$')
+        && kirimanSah(request.resource.data)
+        && existsAfter(/databases/$(database)/documents/berita_kontak/$(id))
+      );
+    }
+
+    match /berita_kontak/{id} {
+      allow read, update, delete: if isAdmin();
+      allow create: if isAdmin() || (
+        request.resource.data.keys().hasOnly(['kontak', 'nia'])
+        && str(request.resource.data.kontak, 5, 100)
+        && str(request.resource.data.nia, 0, 40)
+        && !exists(/databases/$(database)/documents/berita/$(id))
+        && getAfter(/databases/$(database)/documents/berita/$(id)).data.status == 'Menunggu'
+      );
+    }
+
+    /* ============================================================= PEMILIHAN ===
+     * Satu suara = satu batch berisi dua tulisan:
+     *   pemilih/{NIA}  dibuat (tanda sudah memilih; tanpa pilihan)
+     *   rekap/hasil    tepat satu slot kandidat naik 1, total naik 1, lastVoter = NIA
+     * Keduanya saling memeriksa. Pilihan tidak pernah disimpan bersama NIA.
+     */
+    function slotOk(n, o, k, i, jumlah) {
+      return n[k] is int && (n[k] == o[k] || (n[k] == o[k] + 1 && i < jumlah));
+    }
+
+    function jumlahSuara(m) {
+      return m.k0 + m.k1 + m.k2 + m.k3 + m.k4 + m.k5 + m.k6 + m.k7 + m.k8 + m.k9;
+    }
+
+    function suaraSah(n, o, jumlah) {
+      let slots = ['k0', 'k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7', 'k8', 'k9'];
+      return n.keys().hasOnly(slots) && n.keys().hasAll(slots)
+        && slotOk(n, o, 'k0', 0, jumlah) && slotOk(n, o, 'k1', 1, jumlah)
+        && slotOk(n, o, 'k2', 2, jumlah) && slotOk(n, o, 'k3', 3, jumlah)
+        && slotOk(n, o, 'k4', 4, jumlah) && slotOk(n, o, 'k5', 5, jumlah)
+        && slotOk(n, o, 'k6', 6, jumlah) && slotOk(n, o, 'k7', 7, jumlah)
+        && slotOk(n, o, 'k8', 8, jumlah) && slotOk(n, o, 'k9', 9, jumlah)
+        && jumlahSuara(n) == jumlahSuara(o) + 1;
+    }
+
+    match /pemilihan/{eid} {
+      allow read: if isAdmin() || resource.data.status in ['Dibuka', 'Ditutup'];
+      allow write: if isAdmin();
+
+      function pem() {
+        return get(/databases/$(database)/documents/pemilihan/$(eid)).data;
+      }
+
+      function rekapPath() {
+        return /databases/$(database)/documents/pemilihan/$(eid)/rekap/hasil;
+      }
+
+      function pemilihPath(nia) {
+        return /databases/$(database)/documents/pemilihan/$(eid)/pemilih/$(nia);
+      }
+
+      function bolehMemilih(nia, kode) {
+        let p = pem();
+        let a = get(/databases/$(database)/documents/publik/$(nia)).data;
+        return p.status == 'Dibuka'
+          && (p.get('mulai', null) == null || request.time >= p.mulai)
+          && (p.get('selesai', null) == null || request.time <= p.selesai)
+          && a.status != 'Nonaktif'
+          && (p.get('hanyaTerverifikasi', true) != true || a.status == 'Terverifikasi')
+          && kode is string && kode.size() > 0
+          && (p.get('verifikasi', 'kode') == 'tanggalLahir'
+            ? kode == a.data.get('tanggalLahir', '#')
+            : kode == get(/databases/$(database)/documents/pemilihan/$(eid)/kode/$(nia)).data.kode);
+      }
+
+      // Rekap suara: umum hanya dapat melihat bila admin membuka hasil.
+      match /rekap/{docId} {
+        allow get: if isAdmin() || pem().get('tampilkanHasil', false) == true;
+        allow list, create, delete: if isAdmin();
+        allow update: if isAdmin() || (
+          docId == 'hasil'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['total', 'suara', 'lastVoter'])
+          && request.resource.data.total == resource.data.total + 1
+          && suaraSah(request.resource.data.suara, resource.data.suara, pem().kandidat.size())
+          && request.resource.data.lastVoter is string
+          && existsAfter(pemilihPath(request.resource.data.lastVoter))
+          && !exists(pemilihPath(request.resource.data.lastVoter))
+        );
+      }
+
+      // Tanda sudah memilih. "get" terbuka agar pemilih dapat mengecek statusnya.
+      match /pemilih/{nia} {
+        allow get: if true;
+        allow list, delete: if isAdmin();
+        allow update: if false;
+        allow create: if request.resource.data.keys().hasOnly(['kode', 'waktu'])
+          && request.resource.data.waktu == request.time
+          && bolehMemilih(nia, request.resource.data.kode)
+          && getAfter(rekapPath()).data.lastVoter == nia
+          && getAfter(rekapPath()).data.total == get(rekapPath()).data.total + 1;
+      }
+
+      // Kode pemilih rahasia — hanya admin.
+      match /kode/{nia} {
+        allow read, write: if isAdmin();
+      }
+    }
+  }
+}

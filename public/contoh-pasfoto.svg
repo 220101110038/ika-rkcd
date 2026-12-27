@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400">
+  <!-- Ilustrasi pas foto anggota fiktif untuk contoh KTA (bukan foto orang sungguhan) -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d3121f"/>
+      <stop offset="1" stop-color="#b40d18"/>
+    </linearGradient>
+    <linearGradient id="jas" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1f56c9"/>
+      <stop offset="1" stop-color="#143e9c"/>
+    </linearGradient>
+  </defs>
+  <rect width="300" height="400" fill="url(#bg)"/>
+  <!-- leher -->
+  <path d="M128 214h44v40h-44z" fill="#b97f5d"/>
+  <!-- jas -->
+  <path d="M20 400c4-74 30-118 82-136l48-12 48 12c52 18 78 62 82 136z" fill="url(#jas)"/>
+  <!-- kemeja -->
+  <path d="M118 250l32 70 32-70-32 6z" fill="#fff"/>
+  <!-- dasi -->
+  <path d="M143 262h14l6 14-8 70h-10l-8-70z" fill="#141414"/>
+  <!-- kerah jas -->
+  <path d="M102 264l16-14 32 70-14 80h-20l-28-112z" fill="#1a4bb5"/>
+  <path d="M198 264l-16-14-32 70 14 80h20l28-112z" fill="#1a4bb5"/>
+  <!-- lencana PMII -->
+  <path d="M206 318h26v8c0 14-6 22-13 26-7-4-13-12-13-26z" fill="#4aa3ff"/>
+  <path d="M206 318h26v7h-26z" fill="#fecc05"/>
+  <!-- kepala -->
+  <ellipse cx="150" cy="168" rx="50" ry="60" fill="#c58a66"/>
+  <ellipse cx="99" cy="172" rx="9" ry="15" fill="#b97f5d"/>
+  <ellipse cx="201" cy="172" rx="9" ry="15" fill="#b97f5d"/>
+  <!-- wajah sederhana -->
+  <path d="M126 166q8-6 16 0M158 166q8-6 16 0" stroke="#3b2418" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M136 200q14 9 28 0" stroke="#7a4632" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M150 172v16" stroke="#a8704f" stroke-width="3" stroke-linecap="round"/>
+  <!-- peci -->
+  <path d="M98 132c0-34 104-34 104 0v14H98z" fill="#151515"/>
+  <rect x="98" y="138" width="104" height="10" rx="2" fill="#0d0d0d"/>
+</svg>
