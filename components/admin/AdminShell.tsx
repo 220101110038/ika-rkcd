@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { LOGO } from "@/components/Logos";
 import {
   IconBallot,
+  IconCard,
   IconDashboard,
   IconExternal,
   IconForm,
@@ -30,6 +31,7 @@ const NAV = [
   { href: "/admin/pemilihan", label: "Pemilihan", icon: IconBallot },
   { href: "/admin/nia", label: "Rumus NIA", icon: IconHash },
   { href: "/admin/formulir", label: "Formulir", icon: IconForm },
+  { href: "/admin/blanko", label: "Blanko KTA", icon: IconCard },
   { href: "/admin/pengaturan", label: "Pengaturan", icon: IconSettings },
 ];
 

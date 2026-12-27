@@ -9,7 +9,8 @@ import KartuAnggota from "@/components/kta/KartuAnggota";
 import CountUp from "@/components/motion/CountUp";
 import TiltCard from "@/components/motion/TiltCard";
 import { MountainEdge } from "@/components/site/Kawah";
-import { useNiaConfig, useSiteSettings, useStats } from "@/lib/hooks";
+import { pilihBlanko } from "@/lib/blanko";
+import { useDaftarBlanko, useNiaConfig, useSiteSettings, useStats } from "@/lib/hooks";
 import { DEFAULT_NIA, SAMPLE_PARTS, SCOPE_INFO, renderNia } from "@/lib/nia";
 import type { PublicAnggota } from "@/lib/types";
 
@@ -45,6 +46,9 @@ export default function HomeView() {
   const s = useSiteSettings();
   const nia = useNiaConfig() ?? DEFAULT_NIA;
   const stats = useStats();
+  // Contoh kartu memakai blanko periode berjalan bila admin sudah mengunggahnya
+  const daftarBlanko = useDaftarBlanko();
+  const blanko = daftarBlanko ? pilihBlanko(daftarBlanko.daftar, String(new Date().getFullYear())) : null;
   const contohNia = renderNia(nia.format, SAMPLE_PARTS, 7);
   const contoh: PublicAnggota = {
     nia: typeof contohNia === "string" ? contohNia : "20192001007",
@@ -108,7 +112,7 @@ export default function HomeView() {
           <div className="kta-drop">
             <div className="kta-float drop-shadow-[0_22px_34px_rgb(11_22_71/0.25)]">
               <TiltCard>
-                <KartuAnggota data={contoh} settings={s} origin="" />
+                <KartuAnggota data={contoh} settings={s} origin="" blanko={blanko} />
                 <span className="kta-sheen" aria-hidden />
               </TiltCard>
             </div>

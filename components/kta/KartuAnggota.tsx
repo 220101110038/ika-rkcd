@@ -2,9 +2,11 @@
 import Image from "next/image";
 import type { CSSProperties, Ref } from "react";
 import { LOGO } from "@/components/Logos";
+import type { BlankoKartu } from "@/lib/blanko";
 import { pasFotoUrl } from "@/lib/cloudinary";
 import { isiKartu, qrValue } from "@/lib/kta";
 import type { PublicAnggota, SiteSettings } from "@/lib/types";
+import KartuBlanko from "./KartuBlanko";
 import QrCode from "./QrCode";
 
 /*
@@ -36,10 +38,12 @@ type Props = {
   flipped?: boolean;
   frontRef?: Ref<HTMLDivElement>;
   backRef?: Ref<HTMLDivElement>;
+  /** Blanko unggahan admin; bila kosong dipakai desain bawaan */
+  blanko?: BlankoKartu | null;
 };
 
 /** KTA dua sisi (depan/belakang) berukuran ID-1 (85,6 × 54 mm). */
-export default function KartuAnggota({ data, settings, origin, flipped = false, frontRef, backRef }: Props) {
+export default function KartuAnggota({ data, settings, origin, flipped = false, frontRef, backRef, blanko }: Props) {
   const isi = isiKartu(data);
   const watermark =
     data.status === "Terverifikasi" ? null : data.status === "Nonaktif" ? "NONAKTIF" : "BELUM TERVERIFIKASI";
@@ -54,50 +58,56 @@ export default function KartuAnggota({ data, settings, origin, flipped = false, 
         {/* ================================ DEPAN ================================ */}
         <div className="flip-face absolute inset-0">
           <Face innerRef={frontRef} label={`KTA ${data.nama}, sisi depan`}>
-            <FrontArt />
+            {blanko ? (
+              <KartuBlanko blanko={blanko} sisi="depan" isi={isi} qr={qrValue(data.nia, origin)} />
+            ) : (
+              <>
+                <FrontArt />
 
-            <Logo left={57} top={37} size={157} />
-            <Text left={243} top={40} size={70} font={OSWALD} weight={700} color={C.gold}>
-              IKA-PMII
-            </Text>
-            <Text left={243} top={117} size={37} font={OSWALD} weight={600} color="#fff">
-              RAYON &ldquo;KAWAH&rdquo; CHONDRODIMUKO
-            </Text>
-            <Text left={243} top={159} size={23} font={SOURCE} weight={600} color="#fff" italic width={760} nowrap>
-              Alamat: {settings.ktaAlamat}
-            </Text>
+                <Logo left={57} top={37} size={157} />
+                <Text left={243} top={40} size={70} font={OSWALD} weight={700} color={C.gold}>
+                  IKA-PMII
+                </Text>
+                <Text left={243} top={117} size={37} font={OSWALD} weight={600} color="#fff">
+                  RAYON &ldquo;KAWAH&rdquo; CHONDRODIMUKO
+                </Text>
+                <Text left={243} top={159} size={23} font={SOURCE} weight={600} color="#fff" italic width={760} nowrap>
+                  Alamat: {settings.ktaAlamat}
+                </Text>
 
-            {/* Pas foto */}
-            <div
-              className="absolute overflow-hidden"
-              style={{ left: u(57), top: u(332), width: u(302), height: u(403), border: `${u(6)} solid ${C.blue}`, background: C.photo }}
-            >
-              {isi.foto ? (
-                <img
-                  src={pasFotoUrl(isi.foto, 360)}
-                  data-hd={pasFotoUrl(isi.foto, 1000, true)}
-                  alt={`Pas foto ${data.nama}`}
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <span
-                  className="flex h-full w-full items-center justify-center"
-                  style={{ fontFamily: SOURCE, fontWeight: 600, fontSize: u(24), color: C.blue }}
+                {/* Pas foto */}
+                <div
+                  className="absolute overflow-hidden"
+                  style={{ left: u(57), top: u(332), width: u(302), height: u(403), border: `${u(6)} solid ${C.blue}`, background: C.photo }}
                 >
-                  Foto 3 × 4
-                </span>
-              )}
-            </div>
+                  {isi.foto ? (
+                    <img
+                      src={pasFotoUrl(isi.foto, 360)}
+                      data-hd={pasFotoUrl(isi.foto, 1000, true)}
+                      alt={`Pas foto ${data.nama}`}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <span
+                      className="flex h-full w-full items-center justify-center"
+                      style={{ fontFamily: SOURCE, fontWeight: 600, fontSize: u(24), color: C.blue }}
+                    >
+                      Foto 3 × 4
+                    </span>
+                  )}
+                </div>
 
-            <Text left={400} top={326} size={52} font={OSWALD} weight={700} color={C.blue} spacing="0.2em" nowrap>
-              {(settings.ktaJudul || "Kartu Tanda Anggota").toUpperCase()}
-            </Text>
+                <Text left={400} top={326} size={52} font={OSWALD} weight={700} color={C.blue} spacing="0.2em" nowrap>
+                  {(settings.ktaJudul || "Kartu Tanda Anggota").toUpperCase()}
+                </Text>
 
-            <Row top={420} label="No. Anggota" value={data.nia} strong />
-            <Row top={487} label="Nama" value={data.nama} strong />
-            <Row top={554} label="Tempat/Tgl Lahir" value={isi.ttl} />
-            <Row top={620} label="Alamat" value={isi.alamat} wrap />
-            <Row top={687} label="Angkatan" value={isi.angkatan} />
+                <Row top={420} label="No. Anggota" value={data.nia} strong />
+                <Row top={487} label="Nama" value={data.nama} strong />
+                <Row top={554} label="Tempat/Tgl Lahir" value={isi.ttl} />
+                <Row top={620} label="Alamat" value={isi.alamat} wrap />
+                <Row top={687} label="Angkatan" value={isi.angkatan} />
+              </>
+            )}
 
             {watermark && <Watermark text={watermark} />}
           </Face>
@@ -106,44 +116,50 @@ export default function KartuAnggota({ data, settings, origin, flipped = false, 
         {/* =============================== BELAKANG =============================== */}
         <div className="flip-face flip-back absolute inset-0">
           <Face innerRef={backRef} label={`KTA ${data.nama}, sisi belakang`}>
-            <BackArt />
+            {blanko ? (
+              <KartuBlanko blanko={blanko} sisi="belakang" isi={isi} qr={qrValue(data.nia, origin)} />
+            ) : (
+              <>
+                <BackArt />
 
-            <Logo left={414} top={18} size={124} />
-            <Text left={563} top={30} size={58} font={OSWALD} weight={700} color={C.gold}>
-              IKA-PMII
-            </Text>
-            <Text left={563} top={96} size={32} font={OSWALD} weight={600} color="#fff">
-              RAYON &ldquo;KAWAH&rdquo; CHONDRODIMUKO
-            </Text>
+                <Logo left={414} top={18} size={124} />
+                <Text left={563} top={30} size={58} font={OSWALD} weight={700} color={C.gold}>
+                  IKA-PMII
+                </Text>
+                <Text left={563} top={96} size={32} font={OSWALD} weight={600} color="#fff">
+                  RAYON &ldquo;KAWAH&rdquo; CHONDRODIMUKO
+                </Text>
 
-            <Text left={0} top={228} width={W} size={48} font={OSWALD} weight={700} color={C.blue} spacing="0.2em" center>
-              {(settings.ktaTujuanJudul || "Tujuan PMII").toUpperCase()}
-            </Text>
-            <Text left={100} top={294} width={W - 200} size={27} font={SOURCE} weight={400} color={C.ink} center lineHeight={1.36}>
-              {settings.ktaTujuan}
-            </Text>
+                <Text left={0} top={228} width={W} size={48} font={OSWALD} weight={700} color={C.blue} spacing="0.2em" center>
+                  {(settings.ktaTujuanJudul || "Tujuan PMII").toUpperCase()}
+                </Text>
+                <Text left={100} top={294} width={W - 200} size={27} font={SOURCE} weight={400} color={C.ink} center lineHeight={1.36}>
+                  {settings.ktaTujuan}
+                </Text>
 
-            <Signer centerX={390} name={settings.ktaKetua || "[Nama Ketua]"} role={settings.ktaJabatanKetua} />
-            <Signer centerX={988} name={settings.ktaSekretaris || "[Nama Sekretaris]"} role={settings.ktaJabatanSekretaris} />
+                <Signer centerX={390} name={settings.ktaKetua || "[Nama Ketua]"} role={settings.ktaJabatanKetua} />
+                <Signer centerX={988} name={settings.ktaSekretaris || "[Nama Sekretaris]"} role={settings.ktaJabatanSekretaris} />
 
-            <ol
-              className="absolute"
-              style={{ left: u(62), top: u(642), width: u(1040), fontFamily: SOURCE, fontSize: u(24), lineHeight: 1.52, color: C.ink }}
-            >
-              {ketentuan.map((k, i) => (
-                <li key={i} className="truncate">
-                  {i + 1}. {k}
-                </li>
-              ))}
-            </ol>
+                <ol
+                  className="absolute"
+                  style={{ left: u(62), top: u(642), width: u(1040), fontFamily: SOURCE, fontSize: u(24), lineHeight: 1.52, color: C.ink }}
+                >
+                  {ketentuan.map((k, i) => (
+                    <li key={i} className="truncate">
+                      {i + 1}. {k}
+                    </li>
+                  ))}
+                </ol>
 
-            {/* QR code verifikasi */}
-            <div
-              className="absolute bg-white"
-              style={{ left: u(1127), top: u(617), width: u(196), height: u(196), border: `${u(6)} solid ${C.blue}`, padding: u(8) }}
-            >
-              <QrCode value={qrValue(data.nia, origin)} className="block h-full w-full" label={`QR cek data ${data.nama}`} />
-            </div>
+                {/* QR code verifikasi */}
+                <div
+                  className="absolute bg-white"
+                  style={{ left: u(1127), top: u(617), width: u(196), height: u(196), border: `${u(6)} solid ${C.blue}`, padding: u(8) }}
+                >
+                  <QrCode value={qrValue(data.nia, origin)} className="block h-full w-full" label={`QR cek data ${data.nama}`} />
+                </div>
+              </>
+            )}
 
             {watermark && <Watermark text={watermark} />}
           </Face>

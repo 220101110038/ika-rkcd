@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { IconCheck, IconFlip, Spinner } from "@/components/icons";
 import KartuAnggota from "@/components/kta/KartuAnggota";
@@ -169,6 +170,13 @@ export default function PengaturanView() {
               </button>
             </div>
             <KartuAnggota data={CONTOH} settings={s} origin={s.siteUrl || "https://contoh.id"} flipped={flip} />
+            <p className="mt-3 text-xs leading-relaxed text-ink/55">
+              Ini desain bawaan. Untuk memakai desain resmi beserta TTD &amp; stempel, unggah blanko di menu{" "}
+              <Link href="/admin/blanko" className="font-semibold text-navy-700 underline underline-offset-2">
+                Blanko KTA
+              </Link>
+              .
+            </p>
           </div>
         </div>
       </div>

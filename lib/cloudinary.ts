@@ -61,8 +61,18 @@ function checkImage(file: File) {
   if (file.size > MAX_INPUT_BYTES) throw new Error("Ukuran gambar terlalu besar (maksimal 15 MB).");
 }
 
-async function uploadToCloudinary(file: File, scope: UploadScope): Promise<string> {
-  const prepared = await compressImageToFile(file, 1400, 0.85);
+/**
+ * Unggah gambar utuh (tidak dipotong) untuk blanko KTA, tanda tangan & stempel.
+ * Wajib Cloudinary: gambar beresolusi tinggi terlalu besar untuk disimpan di Firestore.
+ */
+export async function uploadGambar(file: File, maxDim = 2400, quality = 0.92): Promise<string> {
+  checkImage(file);
+  if (!isCloudinaryConfigured) throw new Error("Unggah blanko memerlukan Cloudinary (isi CLOUDINARY_* di .env.local).");
+  return uploadToCloudinary(file, "pengaturan", maxDim, quality);
+}
+
+async function uploadToCloudinary(file: File, scope: UploadScope, maxDim = 1400, quality = 0.85): Promise<string> {
+  const prepared = await compressImageToFile(file, maxDim, quality);
   const sign = await requestSignature(scope, prepared.name);
   const form = new FormData();
   form.append("file", prepared);
@@ -97,6 +107,16 @@ export function pasFotoUrl(url: string, width = 300, hd = false): string {
   if (!url || !isCloudinaryImage(url)) return url;
   const fmt = hd ? "f_jpg,q_100" : "f_auto,q_auto";
   return url.replace("/image/upload/", `/image/upload/${fmt},c_fill,ar_3:4,g_face,w_${width}/`);
+}
+
+/**
+ * Gambar utuh dengan lebar tertentu. `hd` untuk ekspor PDF: PNG bila `transparan`
+ * (TTD / stempel) agar latar tetap tembus pandang, selain itu JPG kualitas penuh.
+ */
+export function gambarUrl(url: string, width: number, hd = false, transparan = false): string {
+  if (!url || !isCloudinaryImage(url)) return url;
+  const fmt = hd ? (transparan ? "f_png" : "f_jpg,q_100") : "f_auto,q_auto";
+  return url.replace("/image/upload/", `/image/upload/${fmt},c_limit,w_${width}/`);
 }
 
 /** Hapus foto dari Cloudinary di latar belakang (hanya saat admin login). */

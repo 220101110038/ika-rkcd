@@ -1,5 +1,6 @@
 "use client";
 
+import { DEFAULT_BLANKO, getDaftarBlanko, type DaftarBlanko } from "./blanko";
 import { createCachedStore, useCachedStore } from "./cached-store";
 import { getFormFields, getNiaConfig, getSiteSettings, getStats } from "./data";
 import { DEFAULT_FIELDS, DEFAULT_SETTINGS } from "./defaults";
@@ -10,6 +11,7 @@ const settingsStore = createCachedStore<SiteSettings>(getSiteSettings, () => DEF
 const fieldsStore = createCachedStore<FormField[]>(getFormFields, () => DEFAULT_FIELDS);
 const niaStore = createCachedStore<NiaConfig>(getNiaConfig, () => DEFAULT_NIA);
 const statsStore = createCachedStore<Statistik | null>(getStats, () => null);
+const blankoStore = createCachedStore<DaftarBlanko>(getDaftarBlanko, () => DEFAULT_BLANKO);
 
 /** Kosongkan cache setelah admin menyimpan pengaturan. */
 export function clearConfigCache() {
@@ -17,6 +19,7 @@ export function clearConfigCache() {
   fieldsStore.clear();
   niaStore.clear();
   statsStore.clear();
+  blankoStore.clear();
 }
 
 export function useSiteSettings(): SiteSettings {
@@ -34,4 +37,9 @@ export function useNiaConfig(): NiaConfig | null {
 
 export function useStats(): Statistik | null {
   return useCachedStore(statsStore, null).value;
+}
+
+/** Daftar blanko KTA; `null` selama dimuat (kartu belum dirender agar desain bawaan tidak berkedip). */
+export function useDaftarBlanko(): DaftarBlanko | null {
+  return useCachedStore(blankoStore, DEFAULT_BLANKO).value;
 }

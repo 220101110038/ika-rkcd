@@ -1,8 +1,9 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { IconCopy, IconDownload, IconFlip, IconImage, Spinner } from "@/components/icons";
-import { useSiteSettings } from "@/lib/hooks";
+import { pilihBlanko } from "@/lib/blanko";
+import { useDaftarBlanko, useSiteSettings } from "@/lib/hooks";
 import type { PublicAnggota } from "@/lib/types";
 import KartuAnggota from "./KartuAnggota";
 
@@ -16,6 +17,11 @@ export default function KtaViewer({
   allowDownload?: boolean;
 }) {
   const settings = useSiteSettings();
+  const daftarBlanko = useDaftarBlanko();
+  const blanko = useMemo(
+    () => (daftarBlanko ? pilihBlanko(daftarBlanko.daftar, data.data.angkatan ?? "") : null),
+    [daftarBlanko, data.data.angkatan],
+  );
   const [flipped, setFlipped] = useState(false);
   const [busy, setBusy] = useState<"" | "pdf" | "jpg">("");
   const [msg, setMsg] = useState<string | null>(null);
@@ -26,7 +32,7 @@ export default function KtaViewer({
   const safe = `${data.nia}-${data.nama}`.replace(/[^a-z0-9-]+/gi, "-").replace(/-+/g, "-");
 
   const run = async (kind: "pdf" | "jpg") => {
-    if (!frontRef.current || !backRef.current) return;
+    if (!daftarBlanko || !frontRef.current || !backRef.current) return;
     setBusy(kind);
     setMsg(null);
     try {
@@ -53,7 +59,20 @@ export default function KtaViewer({
     <div className="space-y-5">
       {/* Klik kartu untuk membalik (tombol "Balik Kartu" di bawah untuk papan ketik) */}
       <div onClick={() => setFlipped((f) => !f)} className="cursor-pointer">
-        <KartuAnggota data={data} settings={settings} origin={origin} flipped={flipped} frontRef={frontRef} backRef={backRef} />
+        {daftarBlanko ? (
+          <KartuAnggota
+            data={data}
+            settings={settings}
+            origin={origin}
+            flipped={flipped}
+            frontRef={frontRef}
+            backRef={backRef}
+            blanko={blanko}
+          />
+        ) : (
+          // Tunggu blanko dimuat agar desain bawaan tidak sempat berkedip
+          <div className="mx-auto aspect-[1378/868] w-full max-w-[560px] animate-pulse rounded-xl bg-ink/[0.06]" />
+        )}
       </div>
 
       <div className="flex flex-wrap items-center justify-center gap-2">
