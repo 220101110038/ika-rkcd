@@ -9,8 +9,8 @@ import { gambarUrl, uploadGambar } from "@/lib/cloudinary";
 export default function ImageInput({
   value,
   onChange,
-  maxDim = 2400,
-  quality = 0.92,
+  maxDim = 4000,
+  quality = 0.95,
   aspect = "aspect-[1378/868]",
   label = "Pilih gambar",
   contain = false,

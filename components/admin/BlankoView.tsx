@@ -285,7 +285,7 @@ export default function BlankoView() {
                     <ImageInput
                       value={b.ttdKetua}
                       onChange={(ttdKetua) => update(b.id, { ttdKetua })}
-                      maxDim={1200}
+                      maxDim={2000}
                       quality={0.95}
                       aspect="aspect-[3/2]"
                       label="PNG transparan"
@@ -296,7 +296,7 @@ export default function BlankoView() {
                     <ImageInput
                       value={b.ttdSekretaris}
                       onChange={(ttdSekretaris) => update(b.id, { ttdSekretaris })}
-                      maxDim={1200}
+                      maxDim={2000}
                       quality={0.95}
                       aspect="aspect-[3/2]"
                       label="PNG transparan"
@@ -307,7 +307,7 @@ export default function BlankoView() {
                     <ImageInput
                       value={b.stempel}
                       onChange={(stempel) => update(b.id, { stempel })}
-                      maxDim={1000}
+                      maxDim={2000}
                       quality={0.95}
                       aspect="aspect-square"
                       label="PNG transparan"

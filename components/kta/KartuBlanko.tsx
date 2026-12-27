@@ -2,7 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element -- blanko, pas foto, TTD & stempel dari Cloudinary (harus ikut diekspor ke PDF) */
 import { Arimo } from "next/font/google";
-import { useLayoutEffect, useRef, type CSSProperties } from "react";
+import type { CSSProperties } from "react";
 import { ELEMEN_INFO, ELEMEN_KEYS, type BlankoKartu, type ElemenKartu, type ElemenKey, type Sisi } from "@/lib/blanko";
 import { gambarUrl, pasFotoUrl } from "@/lib/cloudinary";
 import type { IsiKartu } from "@/lib/kta";
@@ -69,7 +69,7 @@ export default function KartuBlanko({
       {latar ? (
         <img
           src={gambarUrl(latar, 1600)}
-          data-hd={gambarUrl(latar, 3000, true)}
+          data-hd={gambarUrl(latar, 4000, true)}
           alt=""
           draggable={false}
           className="pointer-events-none absolute inset-0 -z-10 h-full w-full object-fill select-none"
@@ -91,7 +91,7 @@ export default function KartuBlanko({
               {isi.foto ? (
                 <img
                   src={pasFotoUrl(isi.foto, 400)}
-                  data-hd={pasFotoUrl(isi.foto, 1000, true)}
+                  data-hd={pasFotoUrl(isi.foto, 1500, true)}
                   alt={`Pas foto ${isi.nama}`}
                   draggable={false}
                   className="h-full w-full object-cover"
@@ -119,7 +119,7 @@ export default function KartuBlanko({
               {src ? (
                 <img
                   src={gambarUrl(src, 800)}
-                  data-hd={gambarUrl(src, 1400, true, true)}
+                  data-hd={gambarUrl(src, 2000, true, true)}
                   alt={ELEMEN_INFO[k].label}
                   draggable={false}
                   className="h-full w-full object-contain"
@@ -153,47 +153,36 @@ export default function KartuBlanko({
   );
 }
 
-/** Teks yang otomatis mengecil (maks. hingga 45 %) agar muat di kotaknya, tanpa terpotong. */
+/** Tinggi kartu dalam cqw (rasio kartu 1378 × 868). */
+const TINGGI_KARTU_CQW = (868 / 1378) * 100;
+const LINE_HEIGHT = 1.2;
+
+/**
+ * Teks isian dengan ukuran huruf tetap. Data yang panjang turun ke baris berikutnya (tidak dikecilkan);
+ * baris pertama selalu di tengah kotak agar sejajar dengan label pada blanko, baris lanjutan memanjang ke bawah.
+ */
 function TeksPas({ e, text }: { e: ElemenKartu; text: string }) {
-  const box = useRef<HTMLDivElement>(null);
-  const span = useRef<HTMLSpanElement>(null);
-
-  useLayoutEffect(() => {
-    const b = box.current;
-    const sp = span.current;
-    if (!b || !sp) return;
-    const fit = () => {
-      let scale = 1;
-      sp.style.fontSize = `${e.ukuran}cqw`;
-      while (scale > 0.45 && (sp.scrollHeight > b.clientHeight + 0.5 || sp.scrollWidth > b.clientWidth + 0.5)) {
-        scale -= 0.04;
-        sp.style.fontSize = `${e.ukuran * scale}cqw`;
-      }
-    };
-    fit();
-    const ro = new ResizeObserver(fit);
-    ro.observe(b);
-    return () => ro.disconnect();
-  }, [text, e.ukuran, e.w, e.h, e.tebal, e.kapital, e.font]);
-
+  const tinggiKotak = (e.h / 100) * TINGGI_KARTU_CQW;
+  const padTop = Math.max(0, (tinggiKotak - e.ukuran * LINE_HEIGHT) / 2);
   return (
     <div
-      ref={box}
-      className="absolute flex items-center overflow-hidden"
+      className="absolute"
       style={{
-        ...boxStyle(e),
-        justifyContent: JUSTIFY[e.rata],
+        left: `${e.x}%`,
+        top: `${e.y}%`,
+        width: `${e.w}%`,
+        paddingTop: `${padTop}cqw`,
         color: e.warna,
         fontFamily: FONT[e.font],
+        fontSize: `${e.ukuran}cqw`,
         fontWeight: e.tebal ? 700 : 400,
         textTransform: e.kapital ? "uppercase" : undefined,
         textAlign: e.rata,
-        lineHeight: 1.15,
+        lineHeight: LINE_HEIGHT,
+        overflowWrap: "anywhere",
       }}
     >
-      <span ref={span} className="max-w-full break-words" style={{ fontSize: `${e.ukuran}cqw` }}>
-        {text}
-      </span>
+      {text}
     </div>
   );
 }

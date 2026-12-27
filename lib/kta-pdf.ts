@@ -2,8 +2,11 @@
 const KTA_W = 85.6;
 const KTA_H = 53.98;
 
-/** Lebar hasil render (px): 3000 px / 85,6 mm ≈ 890 dpi, kualitas cetak. */
-const TARGET_PX = 3000;
+/**
+ * Lebar hasil render (px): 4000 px / 85,6 mm ≈ 1187 dpi, jauh di atas kebutuhan cetak (300–600 dpi).
+ * 4000 × 2520 px ≈ 10 juta piksel, masih di bawah batas kanvas Safari iPhone (16,7 juta piksel).
+ */
+const TARGET_PX = 4000;
 
 /**
  * Selama ekspor, ganti gambar kartu (blanko, pas foto, TTD, stempel) dengan versi
@@ -42,12 +45,15 @@ async function renderJpeg(node: HTMLElement): Promise<string> {
   const pixelRatio = Math.max(2, TARGET_PX / Math.max(1, node.offsetWidth));
   const opts = {
     pixelRatio,
-    quality: 0.95,
+    quality: 0.98,
     backgroundColor: "#ffffff",
     cacheBust: false,
     timeout: 90000,
     // Animasi kilau hologram tidak ikut dicetak
     filter: (n: HTMLElement) => !(n instanceof HTMLElement && n.dataset?.noExport !== undefined),
+    // Hasil unduhan berbentuk persegi panjang penuh: sudut membulat, bayangan & garis tepi
+    // hanya untuk tampilan di layar (sudut membulat membuat pojok putih saat dicetak).
+    style: { borderRadius: "0", boxShadow: "none", outline: "none", margin: "0" },
   };
   const pulihkan = await pakaiGambarHd(node);
   try {

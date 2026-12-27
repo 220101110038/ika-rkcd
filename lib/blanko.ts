@@ -138,7 +138,7 @@ export function defaultElemen(): Record<ElemenKey, ElemenKartu> {
     nia: el("depan", 49.3, 48.1, 47, 6.4, { tebal: true, ukuran: 2.4 }),
     nama: el("depan", 49.3, 55.8, 47, 6.4, { tebal: true, kapital: true, ukuran: 2.4 }),
     ttl: el("depan", 49.3, 63.5, 47, 6.4, { ukuran: 2.4 }),
-    alamat: el("depan", 49.3, 70.6, 47, 7.6, { ukuran: 2.1 }),
+    alamat: el("depan", 49.3, 70.6, 47, 7.6, { ukuran: 2.4 }),
     angkatan: el("depan", 49.3, 78.9, 47, 6.4, { ukuran: 2.4 }),
     tanggal: el("depan", 49.3, 87.5, 47, 5.2, { ukuran: 1.8, rata: "right" }),
     ttdKetua: el("belakang", 16.2, 47.5, 24, 12, { rata: "center" }),

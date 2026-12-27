@@ -83,7 +83,7 @@ export default function KartuAnggota({ data, settings, origin, flipped = false, 
                   {isi.foto ? (
                     <img
                       src={pasFotoUrl(isi.foto, 360)}
-                      data-hd={pasFotoUrl(isi.foto, 1000, true)}
+                      data-hd={pasFotoUrl(isi.foto, 1500, true)}
                       alt={`Pas foto ${data.nama}`}
                       className="h-full w-full object-cover"
                     />

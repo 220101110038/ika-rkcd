@@ -65,14 +65,19 @@ function checkImage(file: File) {
  * Unggah gambar utuh (tidak dipotong) untuk blanko KTA, tanda tangan & stempel.
  * Wajib Cloudinary: gambar beresolusi tinggi terlalu besar untuk disimpan di Firestore.
  */
-export async function uploadGambar(file: File, maxDim = 2400, quality = 0.92): Promise<string> {
+export async function uploadGambar(file: File, maxDim = 4000, quality = 0.95): Promise<string> {
   checkImage(file);
   if (!isCloudinaryConfigured) throw new Error("Unggah blanko memerlukan Cloudinary (isi CLOUDINARY_* di .env.local).");
+  // Berkas asli (≤ 9 MB) diunggah apa adanya tanpa kompresi ulang agar kualitas cetak tidak turun;
+  // ukuran tampilan diatur lewat transformasi Cloudinary saat ditampilkan.
+  if (file.size <= 9 * 1024 * 1024 && /^image\/(png|jpeg|webp)$/.test(file.type)) {
+    return uploadToCloudinary(file, "pengaturan", 0, quality);
+  }
   return uploadToCloudinary(file, "pengaturan", maxDim, quality);
 }
 
 async function uploadToCloudinary(file: File, scope: UploadScope, maxDim = 1400, quality = 0.85): Promise<string> {
-  const prepared = await compressImageToFile(file, maxDim, quality);
+  const prepared = maxDim > 0 ? await compressImageToFile(file, maxDim, quality) : file;
   const sign = await requestSignature(scope, prepared.name);
   const form = new FormData();
   form.append("file", prepared);
