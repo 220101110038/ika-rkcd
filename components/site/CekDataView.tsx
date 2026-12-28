@@ -77,7 +77,7 @@ export default function CekDataView() {
         <input
           id="nia"
           className="input py-3.5 font-mono text-lg tracking-wider uppercase"
-          placeholder="Masukkan NIA, mis. 20192001007"
+          placeholder="Masukkan NIA"
           autoCapitalize="characters"
           autoComplete="off"
           enterKeyHint="search"

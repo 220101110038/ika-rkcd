@@ -29,11 +29,32 @@ export function sanitizeHtml(html: string): string {
   return purifier.sanitize(html, { ALLOWED_TAGS, ALLOWED_ATTR: [...ALLOWED_ATTR, "loading"] });
 }
 
+export type TocItem = { id: string; text: string; level: 2 | 3 };
+
+/** Beri id pada subjudul hasil sanitasi (id buatan sistem, bukan dari kiriman) untuk daftar isi. */
+function withHeadingIds(safe: string): { html: string; toc: TocItem[] } {
+  const t = document.createElement("template");
+  t.innerHTML = safe;
+  const toc: TocItem[] = [];
+  t.content.querySelectorAll("h2, h3").forEach((h, i) => {
+    const text = (h.textContent ?? "").trim();
+    if (!text) return;
+    const id = `bagian-${i + 1}`;
+    h.id = id;
+    toc.push({ id, text, level: h.tagName === "H2" ? 2 : 3 });
+  });
+  return { html: t.innerHTML, toc };
+}
+
 const noop = () => () => {};
 
-export default function ArticleBody({ html, className = "" }: { html: string; className?: string }) {
-  // DOMPurify butuh DOM: saat render server hasilnya kosong, lalu diisi ulang setelah hidrasi
+/** HTML aman + daftar subjudul. DOMPurify butuh DOM: saat render server hasilnya kosong. */
+export function useArticle(html: string): { html: string; toc: TocItem[] } {
   const client = useSyncExternalStore(noop, () => true, () => false);
-  const safe = useMemo(() => (client ? sanitizeHtml(html) : ""), [html, client]);
-  return <div className={`prose-berita ${className}`} dangerouslySetInnerHTML={{ __html: safe }} />;
+  return useMemo(() => (client && html ? withHeadingIds(sanitizeHtml(html)) : { html: "", toc: [] }), [html, client]);
+}
+
+export default function ArticleBody({ html, className = "" }: { html: string; className?: string }) {
+  const a = useArticle(html);
+  return <div className={`prose-berita ${className}`} dangerouslySetInnerHTML={{ __html: a.html }} />;
 }

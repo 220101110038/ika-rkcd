@@ -168,6 +168,9 @@ body {
 .prose-berita h2 {
   font-size: 1.6rem;
 }
+.prose-berita :is(h2, h3) {
+  scroll-margin-top: 6rem;
+}
 .prose-berita h3 {
   font-size: 1.3rem;
 }
@@ -781,5 +784,20 @@ body {
     opacity: 1 !important;
     transform: none !important;
     animation: none !important;
+  }
+}
+
+/* Cetak tulisan berita: hanya isi artikel */
+@media print {
+  /* Kepala artikel (judul & penulis) tetap dicetak, beda dengan kepala situs */
+  article > header {
+    display: block !important;
+  }
+  .prose-berita {
+    font-size: 11.5pt;
+    color: #000;
+  }
+  .prose-berita a {
+    color: inherit;
   }
 }

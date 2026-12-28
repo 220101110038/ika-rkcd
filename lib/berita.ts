@@ -48,6 +48,18 @@ export type Berita = BeritaInput & {
   terbitAt: Date | null;
 };
 
+/** Berita dengan tanggal sebagai string ISO (dikirim dari server ke klien). */
+export type BeritaServer = Omit<Berita, "createdAt" | "updatedAt" | "terbitAt"> & {
+  createdAt: string | null;
+  updatedAt: string | null;
+  terbitAt: string | null;
+};
+
+export function keBerita(b: BeritaServer): Berita {
+  const d = (v: string | null) => (v ? new Date(v) : null);
+  return { ...b, createdAt: d(b.createdAt), updatedAt: d(b.updatedAt), terbitAt: d(b.terbitAt) };
+}
+
 /** Kontak pengirim disimpan terpisah agar tidak ikut terbaca publik. */
 export type BeritaKontak = { kontak: string; nia: string };
 
@@ -111,6 +123,44 @@ export function tagList(tag: string): string[] {
     .split(",")
     .map((t) => t.trim())
     .filter(Boolean);
+}
+
+/** Tag terbanyak dipakai di daftar tulisan, terbanyak dahulu. */
+export function tagPopuler(list: Berita[], n = 12): { tag: string; jumlah: number }[] {
+  const hit = new Map<string, { tag: string; jumlah: number }>();
+  for (const b of list) {
+    for (const t of tagList(b.tag)) {
+      const k = t.toLowerCase();
+      const cur = hit.get(k) ?? { tag: t, jumlah: 0 };
+      cur.jumlah++;
+      hit.set(k, cur);
+    }
+  }
+  return [...hit.values()].sort((a, b) => b.jumlah - a.jumlah || a.tag.localeCompare(b.tag, "id")).slice(0, n);
+}
+
+/** Tulisan terkait: tag yang sama lebih berbobot daripada kategori; sisanya diisi tulisan terbaru. */
+export function beritaTerkait(b: Berita, all: Berita[], n = 3): Berita[] {
+  const tags = new Set(tagList(b.tag).map((t) => t.toLowerCase()));
+  return all
+    .filter((x) => x.id !== b.id)
+    .map((x, i) => {
+      const sama = tagList(x.tag).filter((t) => tags.has(t.toLowerCase())).length;
+      return { x, skor: sama * 3 + (x.kategori === b.kategori ? 2 : 0), i };
+    })
+    .sort((a, c) => c.skor - a.skor || a.i - c.i)
+    .slice(0, n)
+    .map((r) => r.x);
+}
+
+/** "Hari ini", "3 hari lalu", atau tanggal lengkap bila sudah lebih dari seminggu. */
+export function tanggalBerita(d: Date | null): string {
+  if (!d) return "";
+  const hari = Math.floor((Date.now() - d.getTime()) / 86_400_000);
+  if (hari <= 0) return "Hari ini";
+  if (hari === 1) return "Kemarin";
+  if (hari < 7) return `${hari} hari lalu`;
+  return d.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
 }
 
 export function slugify(s: string): string {
