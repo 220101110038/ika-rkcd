@@ -101,6 +101,8 @@ export type Statistik = {
   terverifikasi: number;
   angkatan: number;
   perAngkatan: Record<string, number>;
+  /** Nama anggota (tanpa NIA) per angkatan, untuk grafik beranda. */
+  namaPerAngkatan: Record<string, string[]>;
   updatedAt: Date | null;
 };
 

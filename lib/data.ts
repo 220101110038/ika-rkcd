@@ -115,6 +115,7 @@ export async function getStats(): Promise<Statistik | null> {
     terverifikasi: d.terverifikasi ?? 0,
     angkatan: d.angkatan ?? 0,
     perAngkatan: d.perAngkatan ?? {},
+    namaPerAngkatan: d.namaPerAngkatan ?? {},
     updatedAt: toDate(d.updatedAt),
   };
 }
@@ -381,19 +382,23 @@ export async function syncPublicData(fields: FormField[]): Promise<number> {
   return all.length;
 }
 
-/** Ringkasan jumlah anggota untuk beranda (hanya angka, tanpa data pribadi). */
+/** Ringkasan anggota untuk beranda: jumlah dan nama per angkatan (tanpa NIA/data pribadi lain). */
 export async function syncStats(list: Anggota[]): Promise<void> {
   const perAngkatan: Record<string, number> = {};
+  const namaPerAngkatan: Record<string, string[]> = {};
   for (const a of list) {
     if (a.status === "Nonaktif") continue;
     const k = a.data.angkatan || "-";
     perAngkatan[k] = (perAngkatan[k] ?? 0) + 1;
+    if (a.nama) (namaPerAngkatan[k] ??= []).push(a.nama);
   }
+  for (const k in namaPerAngkatan) namaPerAngkatan[k].sort((x, y) => x.localeCompare(y, "id"));
   await setDoc(doc(db(), "config", "stats"), {
     total: list.filter((a) => a.status !== "Nonaktif").length,
     terverifikasi: list.filter((a) => a.status === "Terverifikasi").length,
     angkatan: Object.keys(perAngkatan).filter((k) => k !== "-").length,
     perAngkatan,
+    namaPerAngkatan,
     updatedAt: serverTimestamp(),
   });
 }

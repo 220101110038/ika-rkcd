@@ -4,6 +4,8 @@ const nextConfig: NextConfig = {
   experimental: {
     agentFeedback: true,
   },
+  // Izinkan akses dev server dari perangkat lain di jaringan lokal
+  allowedDevOrigins: ["192.168.18.221", "192.168.*.*"],
   cacheComponents: true,
   partialPrefetching: true,
   async redirects() {

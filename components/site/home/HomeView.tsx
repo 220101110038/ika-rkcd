@@ -75,9 +75,9 @@ export default function HomeView() {
             Database Alumni &amp; Kader
           </p>
           <h1 style={{ "--i": 1 } as React.CSSProperties} className="enter mt-4 font-display text-[2.6rem] leading-[1.04] sm:mt-5 font-semibold tracking-tight text-balance text-navy-800 sm:text-6xl lg:text-7xl">
-            Satu nomor untuk setiap{" "}
+            Satu KAWAH sejuta{" "}
             <em className="draw-underline font-medium text-navy-700 italic">
-              jejak.
+              Kiprah.
             </em>
           </h1>
           <p style={{ "--i": 2 } as React.CSSProperties} className="enter mt-5 max-w-lg font-serif text-[16.5px] leading-[1.7] text-ink/75 sm:mt-7 sm:text-lg sm:leading-relaxed">{s.deskripsi}</p>
@@ -216,7 +216,7 @@ export default function HomeView() {
         <section className="mx-auto mt-24 max-w-6xl px-4">
           <p className="reveal eyebrow">Lintas generasi</p>
           <h2 className="reveal reveal-2 mt-4 font-display text-3xl font-medium text-navy-800">Anggota per angkatan</h2>
-          <AngkatanChart data={stats.perAngkatan} />
+          <AngkatanChart data={stats.perAngkatan} nama={stats.namaPerAngkatan} />
         </section>
       )}
     </>
@@ -253,28 +253,77 @@ function QuickSearch() {
   );
 }
 
-function AngkatanChart({ data }: { data: Record<string, number> }) {
+function AngkatanChart({ data, nama }: { data: Record<string, number>; nama: Record<string, string[]> }) {
   const rows = Object.entries(data)
     .filter(([k]) => k !== "-")
     .sort(([a], [b]) => a.localeCompare(b));
   const max = Math.max(1, ...rows.map(([, v]) => v));
+  const [pilih, setPilih] = useState<string | null>(null);
+  const daftar = pilih ? (nama[pilih] ?? []) : [];
   return (
-    <div className="chart-track mt-8 overflow-x-auto">
-      <div className="flex h-52 min-w-fit items-end gap-2 border-b border-ink/20">
-        {rows.map(([k, v]) => (
-          <div key={k} className="flex w-11 shrink-0 flex-col items-center justify-end gap-1.5" title={`Angkatan ${k}: ${v} anggota`}>
-            <span className="text-xs font-semibold text-ink/70 tabular-nums">{v}</span>
-            <div className="grow-bar w-full origin-bottom bg-navy-700" style={{ height: `${Math.max(3, (v / max) * 160)}px` }} />
+    <>
+      <div className="chart-track mt-8 overflow-x-auto">
+        <div className="flex h-52 min-w-fit items-end gap-2 border-b border-ink/20">
+          {rows.map(([k, v]) => {
+            const aktif = pilih === k;
+            return (
+              <button
+                key={k}
+                type="button"
+                onClick={() => setPilih(aktif ? null : k)}
+                aria-pressed={aktif}
+                aria-label={`Angkatan ${k}: ${v} anggota. Tampilkan nama`}
+                title={`Angkatan ${k}: ${v} anggota`}
+                className="group flex h-full w-11 shrink-0 cursor-pointer flex-col items-center justify-end gap-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500"
+              >
+                <span className={`text-xs font-semibold tabular-nums ${aktif ? "text-navy-800" : "text-ink/70"}`}>{v}</span>
+                <span
+                  className={`grow-bar block w-full origin-bottom transition-colors ${aktif ? "bg-gold-500" : "bg-navy-700 group-hover:bg-navy-600"}`}
+                  style={{ height: `${Math.max(3, (v / max) * 160)}px` }}
+                />
+              </button>
+            );
+          })}
+        </div>
+        <div className="mt-2 flex min-w-fit gap-2">
+          {rows.map(([k]) => (
+            <span
+              key={k}
+              className={`w-11 shrink-0 text-center font-mono text-[11px] ${pilih === k ? "font-semibold text-navy-800" : "text-ink/55"}`}
+            >
+              {k}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {!pilih && <p className="mt-4 text-sm text-ink/55">Klik batang untuk melihat nama anggota angkatan tersebut.</p>}
+
+      {pilih && (
+        <div className="mt-2 border-t border-ink/15 pt-6" aria-live="polite">
+          <div className="flex items-baseline justify-between gap-4">
+            <h3 className="font-display text-xl font-medium text-navy-800">
+              Angkatan {pilih}{" "}
+              <span className="font-sans text-sm font-normal text-ink/55">· {data[pilih]} anggota</span>
+            </h3>
+            <button type="button" onClick={() => setPilih(null)} className="text-sm font-semibold text-navy-700 hover:underline">
+              Tutup
+            </button>
           </div>
-        ))}
-      </div>
-      <div className="mt-2 flex min-w-fit gap-2">
-        {rows.map(([k]) => (
-          <span key={k} className="w-11 shrink-0 text-center font-mono text-[11px] text-ink/55">
-            {k}
-          </span>
-        ))}
-      </div>
-    </div>
+          {daftar.length ? (
+            <ol className="mt-4 grid gap-x-8 gap-y-2 font-serif text-ink/80 sm:grid-cols-2 lg:grid-cols-3">
+              {daftar.map((n, i) => (
+                <li key={`${n}-${i}`} className="flex gap-3">
+                  <span className="w-6 shrink-0 text-right font-mono text-xs leading-6 text-ink/40">{i + 1}</span>
+                  <span>{n}</span>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p className="mt-4 text-sm text-ink/55">Daftar nama belum tersedia.</p>
+          )}
+        </div>
+      )}
+    </>
   );
 }
