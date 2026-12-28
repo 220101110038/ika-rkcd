@@ -80,7 +80,7 @@ export default function LoginView() {
       <div className="w-full max-w-sm animate-rise">
         <div className="mb-8 text-center">
           <Logos size={48} preload className="mx-auto w-fit gap-3" />
-          <p className="chip mt-6">
+          <p className="mt-6 inline-flex items-center gap-1.5 rounded-full bg-navy-800/[0.07] px-3 py-1 text-xs font-semibold tracking-wide text-navy-800">
             <IconShield width={12} height={12} /> Akses Terbatas
           </p>
           <h1 className="mt-4 font-display text-2xl font-semibold text-ink">Panel Pengurus</h1>

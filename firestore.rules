@@ -150,6 +150,38 @@ service cloud.firestore {
       );
     }
 
+    /* ============================================================= JURNAL ===
+     * Journal Sahabat: terbitan & artikel dibaca publik hanya bila sudah terbit.
+     * `terbit` pada artikel disalin dari terbitannya (diperbarui dalam satu batch).
+     */
+    match /jurnal_terbitan/{id} {
+      allow read: if isAdmin() || resource.data.terbit == true;
+      allow write: if isAdmin();
+    }
+
+    match /jurnal_artikel/{id} {
+      allow read: if isAdmin() || resource.data.terbit == true;
+      allow write: if isAdmin();
+      // Statistik publik: siapa pun boleh menaikkan SATU penghitung (dilihat /
+      // diunduh) tepat +1 pada artikel yang sudah terbit, tanpa menyentuh field lain.
+      allow update: if resource.data.terbit == true
+        && (naikSatu("dilihat") || naikSatu("diunduh"));
+    }
+
+    // Penghitung kunjungan jurnal: publik hanya boleh membuat dengan total 1
+    // atau menaikkan total tepat +1.
+    match /jurnal_statistik/{id} {
+      allow read: if true;
+      allow create: if id == "kunjungan" && request.resource.data.keys().hasOnly(["total"]) && request.resource.data.total == 1;
+      allow update: if id == "kunjungan" && naikSatu("total");
+      allow delete: if isAdmin();
+    }
+
+    function naikSatu(f) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly([f])
+        && request.resource.data[f] == resource.data.get(f, 0) + 1;
+    }
+
     /* ============================================================= PEMILIHAN ===
      * Satu suara = satu batch berisi dua tulisan:
      *   pemilih/{NIA}  dibuat (tanda sudah memilih; tanpa pilihan)

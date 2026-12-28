@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { IconPlus, IconTrash, Spinner } from "@/components/icons";
+import { IconDown, IconPlus, IconTrash, Spinner } from "@/components/icons";
 import {
   getDaftarBlanko,
   labelRentang,
@@ -61,6 +61,15 @@ export default function BlankoView() {
   const [busy, setBusy] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  // Blanko yang sedang dibuka; lainnya diringkas agar halaman tidak terlalu panjang
+  const [open, setOpen] = useState<Set<string>>(new Set());
+  const toggle = (id: string) =>
+    setOpen((s) => {
+      const next = new Set(s);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
 
   // Ambil versi terbaru langsung dari database (bukan cache) sebelum diedit
   useEffect(() => {
@@ -68,6 +77,9 @@ export default function BlankoView() {
       .then((d) => {
         setData(d);
         setSaved(urlsBlanko(d));
+        // Saat dibuka: hanya blanko terakhir yang terbentang
+        const last = d.daftar.at(-1);
+        setOpen(new Set(last ? [last.id] : []));
       })
       .catch((e) => setMsg({ ok: false, text: firebaseErrorMessage(e) }));
   }, []);
@@ -118,6 +130,9 @@ export default function BlankoView() {
     // Salin tata letak blanko terakhir agar tidak perlu mengatur ulang dari awal
     const prev = data.daftar.at(-1);
     change([...data.daftar, prev ? { ...b, elemen: structuredClone(prev.elemen), kotaTerbit: prev.kotaTerbit } : b]);
+    // Ringkas blanko lain, buka blanko baru
+    setOpen(new Set([b.id]));
+    requestAnimationFrame(() => document.getElementById(`blanko-${b.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }));
   };
 
   const remove = (b: BlankoKartu) => {
@@ -189,20 +204,43 @@ export default function BlankoView() {
       ) : (
         <div className="space-y-6">
           {data.daftar.map((b) => (
-            <section key={b.id} className="card overflow-hidden">
-              <header className="flex items-center justify-between gap-3 border-b border-ink/10 px-5 py-3.5">
-                <div className="flex min-w-0 items-center gap-3">
-                  <h2 className="truncate text-[15px] font-semibold text-ink">{b.nama || "Tanpa nama"}</h2>
-                  <span className="shrink-0 rounded-full bg-navy-800/[0.07] px-2 py-0.5 text-[12px] font-medium text-navy-800">
-                    Angkatan {labelRentang(b)}
+            <section key={b.id} id={`blanko-${b.id}`} className="card scroll-mt-4 overflow-hidden">
+              <header
+                className={`flex items-center justify-between gap-3 px-3 py-2.5 sm:px-5 sm:py-3 ${open.has(b.id) ? "border-b border-ink/10" : ""}`}
+              >
+                <button
+                  type="button"
+                  onClick={() => toggle(b.id)}
+                  aria-expanded={open.has(b.id)}
+                  aria-controls={`blanko-isi-${b.id}`}
+                  className="-mx-1 flex min-w-0 flex-1 items-center gap-3 rounded-md px-1 py-1 text-left hover:bg-ink/[0.03]"
+                >
+                  <span
+                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-ink/15 text-ink/60 transition-transform duration-200 ${
+                      open.has(b.id) ? "rotate-180" : ""
+                    }`}
+                    aria-hidden
+                  >
+                    <IconDown width={16} height={16} />
                   </span>
-                </div>
-                <button type="button" className="btn-ghost min-h-8 px-2.5 py-1 text-[13px] text-red-700" onClick={() => remove(b)}>
-                  <IconTrash width={15} height={15} /> Hapus
+                  {!open.has(b.id) && b.depan && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={b.depan} alt="" className="hidden h-9 w-14 shrink-0 rounded-sm object-cover ring-1 ring-ink/10 sm:block" />
+                  )}
+                  <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+                    <span className="truncate text-[15px] font-semibold text-ink">{b.nama || "Tanpa nama"}</span>
+                    <span className="shrink-0 rounded-full bg-navy-800/[0.07] px-2 py-0.5 text-[12px] font-medium text-navy-800">
+                      Angkatan {labelRentang(b)}
+                    </span>
+                  </span>
+                  <span className="sr-only">{open.has(b.id) ? "Tutup" : "Buka"}</span>
+                </button>
+                <button type="button" className="btn-ghost min-h-8 shrink-0 px-2.5 py-1 text-[13px] text-red-700" onClick={() => remove(b)}>
+                  <IconTrash width={15} height={15} /> <span className="hidden sm:inline">Hapus</span>
                 </button>
               </header>
 
-              <div className="space-y-7 p-5">
+              <div id={`blanko-isi-${b.id}`} hidden={!open.has(b.id)} className="space-y-7 p-5">
                 {/* Identitas & rentang */}
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                   <Field label="Nama blanko" id={`${b.id}-nama`}>

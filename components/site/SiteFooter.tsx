@@ -28,6 +28,8 @@ export default function SiteFooter() {
               <li><Link href="/daftar" className="hover:text-white hover:underline">Pendataan anggota</Link></li>
               <li><Link href="/cek-data" className="hover:text-white hover:underline">Cek data &amp; KTA</Link></li>
               <li><Link href="/berita" className="hover:text-white hover:underline">Berita</Link></li>
+              <li><Link href="/jurnal" className="hover:text-white hover:underline">Journal Sahabat</Link></li>
+              <li><Link href="/struktur" className="hover:text-white hover:underline">Struktur pengurus</Link></li>
               <li><Link href="/pemilihan" className="hover:text-white hover:underline">Pemilihan ketua</Link></li>
               <li><Link href="/admin" className="hover:text-white hover:underline">Panel pengurus</Link></li>
             </ul>

@@ -40,38 +40,43 @@ export function verifyAdminSessionToken(token: string | undefined): boolean {
   }
 }
 
-export async function verifyFirebaseAdminIdToken(
-  idToken: string,
-): Promise<{ uid: string; email: string } | null> {
-  const firebaseApiKey = process.env.NEXT_PUBLIC_FIREBASE_API_KEY?.trim();
+/** Ambil isi token tanpa verifikasi; keabsahannya dibuktikan oleh Firestore di bawah. */
+function decodeIdToken(idToken: string): { uid: string; email: string } | null {
+  const part = idToken.split(".")[1];
+  if (!part) return null;
+  try {
+    const payload = JSON.parse(Buffer.from(part, "base64url").toString("utf8")) as { sub?: string; email?: string };
+    if (!payload.sub || !/^[A-Za-z0-9_-]{1,128}$/.test(payload.sub)) return null;
+    return { uid: payload.sub, email: payload.email ?? "" };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Verifikasi admin cukup dengan satu permintaan: membaca admins/{uid} lewat
+ * REST Firestore memakai ID token pengguna. Firestore sendiri memeriksa tanda
+ * tangan, masa berlaku, dan proyek token, sementara aturan keamanan hanya
+ * mengizinkan pemilik token membaca dokumen admins/{uid}-nya. Jadi bila
+ * permintaan ini berhasil dan dokumennya ada, token sah dan uid-nya benar.
+ */
+export async function verifyFirebaseAdminIdToken(idToken: string): Promise<{ uid: string; email: string } | null> {
   const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID?.trim();
-  if (!firebaseApiKey || !projectId || !idToken) return null;
+  if (!projectId || !idToken) return null;
+  const claims = decodeIdToken(idToken);
+  if (!claims) return null;
 
-  const authRes = await fetch(
-    `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(firebaseApiKey)}`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ idToken }),
-      cache: "no-store",
-    },
-  );
-  if (!authRes.ok) return null;
-
-  const authData = (await authRes.json()) as {
-    users?: Array<{ localId?: string; email?: string }>;
-  };
-  const user = authData.users?.[0];
-  if (!user?.localId) return null;
-
-  const adminDocRes = await fetch(
-    `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/databases/(default)/documents/admins/${encodeURIComponent(user.localId)}`,
-    {
-      headers: { Authorization: `Bearer ${idToken}` },
-      cache: "no-store",
-    },
-  );
-  if (!adminDocRes.ok) return null;
-
-  return { uid: user.localId, email: user.email ?? "" };
+  try {
+    const res = await fetch(
+      `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(projectId)}/databases/(default)/documents/admins/${encodeURIComponent(claims.uid)}`,
+      {
+        headers: { Authorization: `Bearer ${idToken}` },
+        cache: "no-store",
+        signal: AbortSignal.timeout(8000),
+      },
+    );
+    return res.ok ? claims : null;
+  } catch {
+    return null;
+  }
 }

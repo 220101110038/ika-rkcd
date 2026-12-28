@@ -11,12 +11,15 @@ export default function FotoInput({
   onChange,
   scope = "anggota",
   invalid,
+  stacked,
 }: {
   id: string;
   value: string;
   onChange: (v: string) => void;
   scope?: UploadScope;
   invalid?: boolean;
+  /** Pratinjau di atas, tombol di bawah — untuk kolom yang sempit */
+  stacked?: boolean;
 }) {
   const ref = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
@@ -37,12 +40,12 @@ export default function FotoInput({
   };
 
   return (
-    <div className="flex items-center gap-4">
+    <div className={stacked ? "flex w-full flex-col items-stretch gap-2.5" : "flex items-center gap-4"}>
       <button
         type="button"
         onClick={() => ref.current?.click()}
         disabled={busy}
-        className={`group relative flex aspect-[3/4] w-28 shrink-0 items-center justify-center overflow-hidden border-2 bg-[#dce8f7] transition hover:border-navy-700 ${
+        className={`group relative flex aspect-[3/4] ${stacked ? "mx-auto w-full max-w-[140px]" : "w-28"} shrink-0 items-center justify-center overflow-hidden border-2 bg-[#dce8f7] transition hover:border-navy-700 ${
           invalid ? "border-red-400" : "border-navy-700/40"
         }`}
         aria-label={value ? "Ganti pas foto" : "Unggah pas foto"}
@@ -61,12 +64,12 @@ export default function FotoInput({
           </span>
         )}
       </button>
-      <div className="min-w-0 space-y-2 text-sm">
-        <button type="button" className="btn-outline min-h-10 px-4 py-2" onClick={() => ref.current?.click()} disabled={busy}>
+      <div className={stacked ? "flex flex-col gap-1.5 text-sm" : "min-w-0 space-y-2 text-sm"}>
+        <button type="button" className={`btn-outline min-h-10 px-4 py-2 ${stacked ? "w-full px-2 text-xs" : ""}`} onClick={() => ref.current?.click()} disabled={busy}>
           <IconImage /> {value ? "Ganti Foto" : "Pilih Foto"}
         </button>
         {value && !busy && (
-          <button type="button" className="btn-ghost min-h-9 px-3 py-1.5 text-red-700" onClick={() => onChange("")}>
+          <button type="button" className={`btn-ghost min-h-9 px-3 py-1.5 text-red-700 ${stacked ? "w-full text-xs" : ""}`} onClick={() => onChange("")}>
             <IconTrash /> Hapus
           </button>
         )}

@@ -1,7 +1,7 @@
 "use client";
 
 import DOMPurify from "dompurify";
-import { useMemo } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 
 const ALLOWED_TAGS = ["p", "br", "strong", "b", "em", "i", "u", "s", "a", "h2", "h3", "ul", "ol", "li", "blockquote", "img", "span"];
 const ALLOWED_ATTR = ["href", "target", "rel", "src", "alt", "data-list"];
@@ -29,7 +29,11 @@ export function sanitizeHtml(html: string): string {
   return purifier.sanitize(html, { ALLOWED_TAGS, ALLOWED_ATTR: [...ALLOWED_ATTR, "loading"] });
 }
 
+const noop = () => () => {};
+
 export default function ArticleBody({ html, className = "" }: { html: string; className?: string }) {
-  const safe = useMemo(() => sanitizeHtml(html), [html]);
+  // DOMPurify butuh DOM: saat render server hasilnya kosong, lalu diisi ulang setelah hidrasi
+  const client = useSyncExternalStore(noop, () => true, () => false);
+  const safe = useMemo(() => (client ? sanitizeHtml(html) : ""), [html, client]);
   return <div className={`prose-berita ${className}`} dangerouslySetInnerHTML={{ __html: safe }} />;
 }

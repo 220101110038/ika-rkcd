@@ -484,10 +484,12 @@ body {
 
 @supports (animation-timeline: scroll()) {
   /* Header mendapat bayangan setelah halaman digulir */
-  .header-scroll {
-    animation: header-raise linear both;
-    animation-timeline: scroll(root);
-    animation-range: 0 140px;
+  @media (min-width: 1024px) {
+    .header-scroll {
+      animation: header-raise linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 140px;
+    }
   }
   @keyframes header-raise {
     to {
@@ -600,14 +602,184 @@ body {
 }
 
 /* Bilah navigasi bawah: muncul dari bawah saat halaman dibuka */
-@supports (padding: env(safe-area-inset-bottom)) {
-  .tabbar {
-    box-shadow: 0 -10px 30px -18px rgb(11 22 71 / 0.35);
-  }
-}
 .tab-pill svg {
   transition: transform 0.35s var(--ease-out-expo);
 }
 [aria-current="page"] .tab-pill svg {
   transform: translateY(-1px) scale(1.05);
+}
+
+/* ------------------------------------------------------- Bagan struktur pengurus */
+@media (min-width: 768px) {
+  .org-node {
+    position: relative;
+  }
+  /* Tangkai turun ke tiap kartu */
+  .org-node::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 2px;
+    height: 2.5rem;
+    translate: -1px 0;
+    background: rgb(13 27 92 / 0.35);
+  }
+  /* Palang horizontal yang menyambungkan seluruh cabang */
+  .org-node::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: rgb(13 27 92 / 0.35);
+  }
+  .org-node:first-child::after {
+    left: 50%;
+  }
+  .org-node:last-child::after {
+    right: 50%;
+  }
+  .org-node:only-child::after {
+    display: none;
+  }
+}
+.spine-grow {
+  transform-origin: top;
+}
+@supports (animation-timeline: view()) {
+  .spine-grow {
+    animation: grow-spine linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 40%;
+  }
+  @keyframes grow-spine {
+    from {
+      scale: 1 0;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spine-grow {
+    animation: none !important;
+  }
+}
+
+/* Gulir horizontal tanpa batang gulir (navigasi jurnal di ponsel) */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------- Header & navigasi ponsel */
+@media (max-width: 1023.98px) {
+  .hdr-bg {
+    background:
+      radial-gradient(120% 140% at 100% 0%, rgb(254 204 5 / 0.16), transparent 45%),
+      radial-gradient(90% 160% at 0% 100%, rgb(37 99 235 / 0.32), transparent 55%),
+      linear-gradient(180deg, rgb(11 22 71 / 0.96), rgb(13 27 92 / 0.94));
+    backdrop-filter: blur(14px) saturate(1.4);
+    box-shadow: 0 12px 30px -18px rgb(11 22 71 / 0.8);
+  }
+  .hdr-bg::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: 0.09;
+    background-image:
+      linear-gradient(rgb(255 255 255) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(255 255 255) 1px, transparent 1px);
+    background-size: 22px 22px;
+    mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent);
+  }
+  /* Garis cahaya emas yang menyapu tepi bawah header */
+  .hdr-scan {
+    background: linear-gradient(90deg, transparent, rgb(254 204 5 / 0.25) 20%, rgb(254 204 5 / 0.25) 80%, transparent);
+    overflow: hidden;
+  }
+  .hdr-scan::after {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: 0;
+    width: 30%;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, rgb(254 220 99), transparent);
+    filter: blur(1px);
+    animation: hdr-scan 4.5s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  }
+  .hdr-logos {
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.25),
+      0 0 22px -4px rgb(254 204 5 / 0.55);
+  }
+  .tabbar-dock {
+    background: linear-gradient(180deg, rgb(19 33 104 / 0.985), rgb(11 22 71 / 0.99));
+    backdrop-filter: blur(16px) saturate(1.4);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.1),
+      0 0 0 1px rgb(255 255 255 / 0.06),
+      0 18px 40px -12px rgb(11 22 71 / 0.75);
+  }
+  .menu-sheet {
+    animation: sheet-in 0.38s var(--ease-out-expo) both;
+  }
+  .menu-tile {
+    animation: tile-in 0.5s var(--ease-out-expo) both;
+    animation-delay: calc(var(--i, 0) * 40ms + 80ms);
+  }
+}
+@keyframes hdr-scan {
+  from {
+    translate: -110% 0;
+  }
+  to {
+    translate: 380% 0;
+  }
+}
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    clip-path: circle(0% at 92% 4%);
+  }
+  to {
+    opacity: 1;
+    clip-path: circle(150% at 92% 4%);
+  }
+}
+@keyframes tile-in {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hdr-scan::after,
+  .menu-sheet,
+  .menu-tile {
+    animation: none !important;
+  }
+}
+
+/* Cetak artikel jurnal: hanya isi, tanpa kepala/navigasi situs */
+@media print {
+  header,
+  footer,
+  nav,
+  .tabbar-dock,
+  .hdr {
+    display: none !important;
+  }
+  body {
+    background: #fff !important;
+  }
+  .reveal,
+  .enter {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
 }

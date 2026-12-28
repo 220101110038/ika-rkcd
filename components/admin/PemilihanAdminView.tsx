@@ -337,10 +337,13 @@ function Pengaturan({
                   </div>
                 )}
               </div>
-              <div className="mt-3 grid gap-4 sm:grid-cols-[140px_1fr]">
-                <FotoInput id={`k-foto-${i}`} value={k.foto} onChange={(v) => setK(i, { foto: v })} scope="pengaturan" />
-                <div className="space-y-3">
-                  <div className="grid gap-3 sm:grid-cols-[1fr_160px]">
+              <div className="@container mt-3">
+                <div className="grid gap-4 @lg:grid-cols-[140px_minmax(0,1fr)] @lg:items-start">
+                <div className="mx-auto w-[140px] @lg:mx-0">
+                  <FotoInput id={`k-foto-${i}`} value={k.foto} onChange={(v) => setK(i, { foto: v })} scope="pengaturan" stacked />
+                </div>
+                <div className="@container min-w-0 space-y-3">
+                  <div className="grid gap-3 @sm:grid-cols-[minmax(0,1fr)_160px]">
                     <input className="input" placeholder="Nama kandidat" value={k.nama} onChange={(e) => setK(i, { nama: e.target.value })} />
                     <input
                       className="input font-mono text-sm uppercase"
@@ -358,6 +361,7 @@ function Pengaturan({
                     onChange={(e) => setK(i, { misi: e.target.value })}
                   />
                 </div>
+              </div>
               </div>
             </div>
           ))}

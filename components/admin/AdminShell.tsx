@@ -17,6 +17,7 @@ import {
   IconNews,
   IconSettings,
   IconUsers,
+  IconBook,
   IconX,
   Spinner,
 } from "@/components/icons";
@@ -29,6 +30,8 @@ const NAV = [
   { href: "/admin/anggota", label: "Database Anggota", icon: IconUsers },
   { href: "/admin/berita", label: "Berita", icon: IconNews },
   { href: "/admin/pemilihan", label: "Pemilihan", icon: IconBallot },
+  { href: "/admin/jurnal", label: "Journal Sahabat", icon: IconBook },
+  { href: "/admin/struktur", label: "Struktur Pengurus", icon: IconUsers },
   { href: "/admin/nia", label: "Rumus NIA", icon: IconHash },
   { href: "/admin/formulir", label: "Formulir", icon: IconForm },
   { href: "/admin/blanko", label: "Blanko KTA", icon: IconCard },

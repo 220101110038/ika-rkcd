@@ -196,6 +196,21 @@ export const IconHome = (p: P) => (
     <path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5" />
   </Base>
 );
+export const IconBook = (p: P) => (
+  <Base {...p}>
+    <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z" />
+    <path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5" />
+    <path d="M9 7.5h7M9 11h5" />
+  </Base>
+);
+export const IconGrid = (p: P) => (
+  <Base {...p}>
+    <rect x="3.5" y="3.5" width="7" height="7" rx="1.5" />
+    <rect x="13.5" y="3.5" width="7" height="7" rx="1.5" />
+    <rect x="3.5" y="13.5" width="7" height="7" rx="1.5" />
+    <rect x="13.5" y="13.5" width="7" height="7" rx="1.5" />
+  </Base>
+);
 export const IconNews = (p: P) => (
   <Base {...p}>
     <path d="M4 5.5h12v13a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2v-13Z" />
@@ -209,6 +224,32 @@ export const IconBallot = (p: P) => (
     <path d="m10 8.5 1.6 1.6L14.5 7" />
   </Base>
 );
+export const IconFile = (p: P) => (
+  <Base {...p}>
+    <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+    <path d="M14 3v5h5M9 13h6M9 17h4" />
+  </Base>
+);
+export const IconShare = (p: P) => (
+  <Base {...p}>
+    <circle cx="18" cy="5" r="2.5" />
+    <circle cx="6" cy="12" r="2.5" />
+    <circle cx="18" cy="19" r="2.5" />
+    <path d="m8.2 10.8 7.6-4.5M8.2 13.2l7.6 4.5" />
+  </Base>
+);
+export const IconChart = (p: P) => (
+  <Base {...p}>
+    <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
+  </Base>
+);
+export const IconPrint = (p: P) => (
+  <Base {...p}>
+    <path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2" />
+    <path d="M6 14h12v7H6z" />
+  </Base>
+);
+
 export function Spinner({ className = "" }: { className?: string }) {
   return (
     <svg className={`h-4 w-4 animate-spin ${className}`} viewBox="0 0 24 24" fill="none" aria-hidden>

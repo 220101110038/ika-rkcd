@@ -15,6 +15,12 @@ Website pendataan Alumni & Kader dengan **Nomor Induk Anggota (NIA) otomatis** d
 | `/berita` · `/berita/{id}` | Daftar & isi berita (kategori Berita / Kegiatan / Opini, pencarian, tulisan lainnya) |
 | `/berita/kirim` | Siapa pun bisa mengirim tulisan → masuk antrean redaktur, baru tampil setelah disetujui |
 | `/pemilihan` · `/pemilihan/{id}` | Pemilihan ketua daring: profil kandidat (visi & misi), surat suara, hasil bila dibuka |
+| `/struktur` | Struktur pengurus: pucuk pimpinan, pengurus harian, serta bidang & divisi |
+| `/jurnal` · `/jurnal/arsip` · `/jurnal/terbitan/{id}` · `/jurnal/artikel/{id}` | Journal Sahabat (gaya OJS): terbitan terkini, arsip, daftar isi, halaman artikel (abstrak, DOI, PDF, sitasi APA/MLA/Chicago/IEEE/Harvard/BibTeX, ekspor RIS, bagikan, cetak, statistik dilihat/unduh, tag `citation_*` Google Scholar) |
+| `/jurnal/tentang` · `/jurnal/pedoman` · `/jurnal/redaksi` · `/jurnal/kirim` | Kebijakan jurnal, pedoman penulis & daftar periksa, tim redaksi, langkah pengiriman naskah |
+| `/jurnal/penulis` · `/jurnal/kontak` | Indeks penulis (otomatis dari artikel terbit) dan kontak redaksi |
+| `/jurnal/cari` | Pencarian artikel (judul, penulis, kata kunci, abstrak) dengan saringan rubrik & tahun |
+| `/jurnal/Template-Journal-Sahabat.docx` | Templat naskah Word bawaan (dapat diganti tautan lain dari admin) |
 
 **Panel pengurus** (`/admin`, login Firebase Authentication)
 
@@ -24,6 +30,8 @@ Website pendataan Alumni & Kader dengan **Nomor Induk Anggota (NIA) otomatis** d
 - **Formulir**: tambah/hapus/urutkan kolom, atur wajib & "tampil di Cek Data". Kolom INTI (nama, status, angkatan, tempat & tanggal lahir, jenis kelamin, foto) dipakai rumus NIA/KTA sehingga tidak bisa dihapus.
 - **Berita** (meja redaksi): antrean *Menunggu tinjauan*, sunting + pratinjau, *Setujui & terbitkan*, *Tolak* (dengan catatan), draf, hapus. Kontak pengirim hanya terlihat di sini.
 - **Pemilihan**: buat pemilihan, kandidat (maks. 10, foto/visi/misi), jadwal buka–tutup, syarat pemilih, kode pemilih (terbitkan massal, kirim lewat WhatsApp, ekspor CSV), hasil & daftar hadir, kosongkan suara.
+- **Struktur Pengurus**: masa khidmat, pengurus harian (urutan pertama = Ketua), divisi (anggota pertama = koordinator); tiap pengurus berisi nama, foto, jabatan, dan divisi. Disimpan di `config/struktur`.
+- **Journal Sahabat**: terbitan (volume, nomor, tahun, sampul; terbitkan/tarik), artikel (penulis & afiliasi, abstrak dua bahasa, kata kunci, DOI, halaman, tautan PDF, tanggal telaah, daftar pustaka), serta profil, ISSN, tim redaksi, dan kebijakan (teks bawaan dapat diedit).
 - **Pengaturan**: buka/tutup pendataan, buka/tutup kiriman berita, teks beranda, kontak, isi KTA (judul, penanda tangan, keterangan) dengan pratinjau langsung.
 
 ## Rumus NIA
@@ -58,6 +66,9 @@ Nomor urut dibuat di dalam **transaksi Firestore** (koleksi `counters`), jadi du
 | `config/site · nia · form · stats` | Pengaturan, rumus, formulir, statistik ringkas | Baca |
 | `berita/{id}` | Tulisan (status Menunggu / Terbit / Draf / Ditolak) | Baca yang Terbit; membuat kiriman berstatus Menunggu |
 | `berita_kontak/{id}` | Kontak pengirim tulisan | Hanya membuat (bersama kiriman) |
+| `jurnal_terbitan/{id}` | Terbitan jurnal | Baca bila `terbit == true`; tulis admin |
+| `jurnal_statistik/kunjungan` | Penghitung kunjungan jurnal | Baca publik; publik hanya membuat `total: 1` atau menaikkan +1 |
+| `jurnal_artikel/{id}` | Artikel jurnal (`terbit` disalin dari terbitan) | Baca bila `terbit == true`; tulis admin; publik hanya boleh menaikkan `dilihat`/`diunduh` tepat +1 |
 | `pemilihan/{id}` | Info pemilihan & kandidat | Baca bila Dibuka/Ditutup |
 | `pemilihan/{id}/rekap/hasil` | Jumlah suara per kandidat | Baca bila hasil dibuka; naik tepat 1 per suara |
 | `pemilihan/{id}/pemilih/{NIA}` | Tanda sudah memilih (tanpa pilihan) | Baca per NIA; dibuat saat memilih |

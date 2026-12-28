@@ -21,6 +21,13 @@ const Ctx = createContext<AuthState>({
 
 export const useAuth = () => useContext(Ctx);
 
+/**
+ * UID yang baru saja lolos verifikasi server saat login. Dengan ini panel admin
+ * tidak perlu menunggu pengecekan Firestore kedua kalinya setelah berpindah halaman.
+ */
+let verifiedUid: string | null = null;
+const verifiedListeners = new Set<(uid: string) => void>();
+
 export async function syncAdminServerSession(user: User): Promise<boolean> {
   try {
     const idToken = await user.getIdToken();
@@ -29,6 +36,10 @@ export async function syncAdminServerSession(user: User): Promise<boolean> {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ idToken }),
     });
+    if (res.ok) {
+      verifiedUid = user.uid;
+      verifiedListeners.forEach((fn) => fn(user.uid));
+    }
     return res.ok;
   } catch {
     return false;
@@ -36,6 +47,7 @@ export async function syncAdminServerSession(user: User): Promise<boolean> {
 }
 
 export async function clearAdminServerSession(): Promise<void> {
+  verifiedUid = null;
   try {
     await fetch("/api/admin/session", { method: "DELETE" });
   } catch {
@@ -52,12 +64,19 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
 
   useEffect(() => {
     if (!isFirebaseConfigured) return;
-    return onAuthStateChanged(auth(), async (user) => {
+    const onVerified = (uid: string) =>
+      setState((s) => (s.user?.uid === uid ? { loading: false, user: s.user, admin: true } : s));
+    verifiedListeners.add(onVerified);
+    const unsub = onAuthStateChanged(auth(), async (user) => {
       if (!user) {
         setState({ loading: false, user: null, admin: false });
         return;
       }
-      setState((s) => ({ ...s, loading: true }));
+      if (verifiedUid === user.uid) {
+        setState({ loading: false, user, admin: true });
+        return;
+      }
+      setState({ loading: true, user, admin: false });
       let admin = false;
       try {
         await user.getIdToken();
@@ -65,8 +84,12 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
       } catch {
         admin = false;
       }
-      setState({ loading: false, user, admin });
+      setState((s) => (s.user?.uid === user.uid && s.admin ? s : { loading: false, user, admin: admin || verifiedUid === user.uid }));
     });
+    return () => {
+      verifiedListeners.delete(onVerified);
+      unsub();
+    };
   }, []);
 
   const logout = async () => {

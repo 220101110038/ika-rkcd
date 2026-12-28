@@ -1,18 +1,20 @@
 import Image from "next/image";
 import logoIka from "@/public/Logo IKA-PMII.png";
+import logoIkaNasional from "@/public/Logo IKA-PMII Nasional.png";
 import logoPmii from "@/public/Logo PMII.png";
 import logoRkcd from "@/public/Logo RKCD.png";
 
-export const LOGO = { ika: logoIka, pmii: logoPmii, rkcd: logoRkcd };
+export const LOGO = { ika: logoIka, ikaNasional: logoIkaNasional, pmii: logoPmii, rkcd: logoRkcd };
 
-/** Urutan kiri → kanan: PMII, IKA-PMII (utama), Rayon KAWAH Chondrodimuko. */
+/** Urutan kiri → kanan: PMII, IKA-PMII Nasional, IKA-PMII Rayon KAWAH, PMII Rayon KAWAH Chondrodimuko. */
 export const LOGOS = [
   { src: logoPmii, alt: "Logo PMII", round: false },
+  { src: logoIkaNasional, alt: "Logo IKA-PMII Nasional", round: false },
   { src: logoIka, alt: "Logo IKA-PMII Rayon KAWAH Chondrodimuko", round: false },
   { src: logoRkcd, alt: "Logo PMII Rayon KAWAH Chondrodimuko", round: true },
 ];
 
-/** Deretan tiga logo. Logo IKA-PMII (PNG transparan) tidak dipotong bulat agar pitanya utuh. */
+/** Deretan empat logo. Logo IKA-PMII (PNG transparan) tidak dipotong bulat agar pitanya utuh. */
 export default function Logos({
   size = 36,
   className = "",
