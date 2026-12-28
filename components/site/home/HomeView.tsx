@@ -75,7 +75,7 @@ export default function HomeView() {
             Database Alumni &amp; Kader
           </p>
           <h1 style={{ "--i": 1 } as React.CSSProperties} className="enter mt-4 font-display text-[2.6rem] leading-[1.04] sm:mt-5 font-semibold tracking-tight text-balance text-navy-800 sm:text-6xl lg:text-7xl">
-            Satu KAWAH sejuta{" "}
+            Satu KAWAH Sejuta{" "}
             <em className="draw-underline font-medium text-navy-700 italic">
               Kiprah.
             </em>
