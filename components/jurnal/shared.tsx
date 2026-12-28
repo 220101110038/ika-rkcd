@@ -240,6 +240,7 @@ export const JURNAL_NAV = [
   { href: "/jurnal/pedoman", label: "Pedoman Penulis" },
   { href: "/jurnal/redaksi", label: "Tim Redaksi" },
   { href: "/jurnal/penulis", label: "Indeks Penulis" },
+  { href: "/jurnal/statistik", label: "Statistik" },
   { href: "/jurnal/kontak", label: "Kontak" },
   { href: "/jurnal/kirim", label: "Kirim Naskah" },
   { href: "/jurnal/cari", label: "Cari" },

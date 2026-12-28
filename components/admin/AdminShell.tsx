@@ -9,7 +9,6 @@ import {
   IconBallot,
   IconCard,
   IconDashboard,
-  IconExternal,
   IconForm,
   IconHash,
   IconLogout,
@@ -74,12 +73,12 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
   const active = (href: string) => (href === "/admin" ? pathname === "/admin" : pathname.startsWith(href));
 
   const nav = (
-    <nav className="space-y-1" aria-label="Menu admin">
+    <nav className="space-y-[clamp(0.125rem,0.4dvh,0.25rem)]" aria-label="Menu admin">
       {NAV.map(({ href, label, icon: Icon }) => (
         <Link
           key={href}
           href={href}
-          className={`flex items-center gap-3 rounded-md px-3.5 py-2.5 text-sm font-medium transition ${
+          className={`flex items-center gap-3 rounded-md px-3.5 py-[clamp(0.3rem,0.95dvh,0.625rem)] text-sm font-medium transition ${
             active(href) ? "bg-navy-800 text-white" : "text-ink/60 hover:bg-ink/[0.04] hover:text-ink"
           }`}
         >
@@ -90,14 +89,11 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
   );
 
   const footer = (
-    <div className="space-y-2 border-t border-ink/10 pt-4">
+    <div className="shrink-0 space-y-2 border-t border-ink/10 pt-3">
       <p className="truncate px-1 text-xs text-ink/45">{user.email}</p>
-      <Link href="/" target="_blank" className="btn-ghost w-full justify-start px-3.5">
-        <IconExternal /> Lihat Situs
-      </Link>
       <button
         type="button"
-        className="btn-ghost w-full justify-start px-3.5 text-red-700 hover:text-red-700"
+        className="btn-ghost min-h-10 w-full justify-start px-3.5 text-red-700 hover:bg-red-50 hover:text-red-700"
         onClick={async () => {
           await logout();
           router.replace("/admin/login");
@@ -120,9 +116,9 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
 
   return (
     <div className="flex min-h-dvh flex-1">
-      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-8 border-r border-ink/10 bg-white p-5 lg:flex">
+      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-[clamp(0.75rem,2.5dvh,1.75rem)] overflow-y-auto overscroll-contain [scrollbar-width:none] border-r border-ink/10 bg-white p-5 lg:flex">
         {brand}
-        <div className="flex-1">{nav}</div>
+        <div className="flex-1 shrink-0">{nav}</div>
         {footer}
       </aside>
 
@@ -134,14 +130,14 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
             aria-label="Tutup menu"
             onClick={() => setOpen(false)}
           />
-          <aside className="absolute inset-y-0 left-0 flex w-72 animate-rise flex-col gap-8 border-r border-ink/10 bg-white p-5">
+          <aside className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] animate-rise flex-col gap-[clamp(0.75rem,2.5dvh,1.75rem)] overflow-y-auto overscroll-contain [scrollbar-width:none] border-r border-ink/10 bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
             <div className="flex items-center justify-between">
               {brand}
               <button type="button" className="btn-ghost min-h-9 px-2" onClick={() => setOpen(false)} aria-label="Tutup menu">
                 <IconX />
               </button>
             </div>
-            <div className="flex-1">{nav}</div>
+            <div className="flex-1 shrink-0">{nav}</div>
             {footer}
           </aside>
         </div>

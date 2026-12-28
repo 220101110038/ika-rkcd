@@ -165,7 +165,7 @@ export function StatistikView() {
         <Ubin label="Dilihat" nilai={fmt(dilihat)} sub={artikel.length ? `${fmt(Math.round(dilihat / artikel.length))} per artikel` : undefined} />
         <Ubin label="Unduhan PDF" nilai={fmt(diunduh)} sub={artikel.length ? `${fmt(Math.round(diunduh / artikel.length))} per artikel` : undefined} />
         <Ubin label="Rasio unduh" nilai={dilihat ? `${Math.round((diunduh / dilihat) * 100)}%` : "–"} sub="Unduhan dibanding dilihat" />
-        <Ubin label="Biaya publikasi" nilai="Rp0" sub="Akses terbuka, tanpa APC" />
+        <Ubin label="Rubrik" nilai={fmt(barisRubrik.length)} sub={`dari ${p.bagian.length} rubrik tersedia`} />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">

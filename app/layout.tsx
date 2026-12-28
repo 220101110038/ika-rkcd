@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, JetBrains_Mono, Oswald, Plus_Jakarta_Sans, Source_Sans_3 } from "next/font/google";
 import { ORG_FULL } from "@/lib/defaults";
+import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 // Situs: Fraunces (judul & teks naratif, serif berkarakter) + Plus Jakarta Sans (antarmuka, rancangan tipografer Indonesia).
@@ -16,15 +17,19 @@ const oswald = Oswald({ variable: "--font-oswald", subsets: ["latin"], weight: [
 const source = Source_Sans_3({ variable: "--font-source", subsets: ["latin"], weight: ["400", "600", "700"], style: ["normal", "italic"] });
 const mono = JetBrains_Mono({ variable: "--font-jet", subsets: ["latin"], weight: ["500", "700"] });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim() || "http://localhost:3000";
+const googleVerification = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim();
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  metadataBase: new URL(SITE_URL),
   applicationName: ORG_FULL,
   title: { default: `Database Anggota · ${ORG_FULL}`, template: `%s · IKA-PMII Rayon KAWAH` },
   description:
     'Database Alumni & Kader IKA-PMII Rayon "KAWAH" Chondrodimuko: pendataan anggota, Nomor Induk Anggota (NIA) otomatis, dan cek Kartu Tanda Anggota (KTA) digital.',
+  keywords: ["IKA-PMII", "PMII", "Rayon KAWAH", "Chondrodimuko", "alumni PMII", "database anggota", "KTA digital", "Journal Sahabat"],
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
   openGraph: { type: "website", locale: "id_ID", siteName: ORG_FULL, images: ["/Logo IKA-PMII.png"] },
+  twitter: { card: "summary_large_image", images: ["/Logo IKA-PMII.png"] },
+  ...(googleVerification ? { verification: { google: googleVerification } } : {}),
 };
 
 export const viewport: Viewport = {
